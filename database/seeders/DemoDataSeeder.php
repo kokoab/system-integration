@@ -101,8 +101,7 @@ class DemoDataSeeder extends Seeder
         ];
 
         for ($number = 1; count($students) < self::STUDENT_COUNT; $number++) {
-            $name = self::FIRST_NAMES[$number % count(self::FIRST_NAMES)].' '
-                .self::LAST_NAMES[intdiv($number, count(self::FIRST_NAMES)) % count(self::LAST_NAMES)];
+            $name = $this->demoName($number);
 
             $students[] = $this->createStudent(
                 sprintf('2026-%05d', 1300 + $number),
@@ -147,6 +146,19 @@ class DemoDataSeeder extends Seeder
                 $this->enroll($subject, $student, $grade);
             }
         }
+    }
+
+    /**
+     * A first and last name for demo student $number. Stepping through the last names seven at a
+     * time mixes them, so lists don't show runs of one surname, and every pair stays different
+     * for the first 576 students.
+     */
+    private function demoName(int $number): string
+    {
+        $firstCount = count(self::FIRST_NAMES);
+        $lastIndex = (7 * $number + intdiv($number, $firstCount)) % count(self::LAST_NAMES);
+
+        return self::FIRST_NAMES[$number % $firstCount].' '.self::LAST_NAMES[$lastIndex];
     }
 
     private function createUser(string $idNumber, string $name, Role $role): User
