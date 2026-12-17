@@ -37,7 +37,7 @@ class DemoDataSeeder extends Seeder
         ['GE 108', 'Ethics', 'T-1005', 40, 0, 'ETH6CS'],
         ['ED 314', 'Building and Enhancing New Literacies Across the Curriculum', 'T-1006', 28, 10, 'LTR2RY'],
         // Just created: nobody has joined yet.
-        ['IT 316', 'Social Issues and Professional Practice in IT', 'T-1002', 0, 0, 'SIP4TQ'],
+        ['IT 316', 'Social Issues and Professional Practice in IT', 'T-1002', 0, 0, 'SPP4TQ'],
     ];
 
     // Lia Mercado's grades tell the story in the designs. Ethics isn't posted yet.

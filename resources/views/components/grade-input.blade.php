@@ -8,7 +8,10 @@
     // "grades[7]" in the form is "grades.7" for old input and errors.
     $key = str_replace(['[', ']'], ['.', ''], $name);
     $value = old($key, $original);
-    $edited = (string) $value !== (string) $original;
+    // Compare as numbers, so "1.5" typed over a saved "1.50" isn't counted as a change.
+    $edited = is_numeric($value) && is_numeric($original)
+        ? (float) $value !== (float) $original
+        : (string) $value !== (string) $original;
     $error = $errors->first($key);
     $id = 'grade-'.md5($name);
 @endphp
@@ -18,7 +21,7 @@
         @if ($error) aria-invalid="true" aria-describedby="{{ $id }}-error" @endif
         {{ $attributes->class('grade-input') }}>
     @if ($original !== null)
-        <span class="grade-old" aria-hidden="true">{{ $original }}</span>
+        <span class="grade-old"><span class="visually-hidden">Saved grade </span>{{ $original }}</span>
     @endif
     @if ($error)
         <div class="grade-error" id="{{ $id }}-error">{{ $error }}</div>

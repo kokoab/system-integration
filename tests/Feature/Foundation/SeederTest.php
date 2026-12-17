@@ -24,6 +24,12 @@ class SeederTest extends TestCase
         $this->assertTrue($administrator->can(Permission::ViewStudents->value));
         $this->assertFalse($administrator->can(Permission::EnterGrades->value));
         $this->assertSame(185, Enrollment::whereNotNull('grade')->count());
+        // Every join code uses only the configured alphabet (no 0, O, 1 or I).
+        $alphabet = preg_quote(config('sis.join_code.alphabet'), '/');
+        foreach (Subject::pluck('join_code') as $joinCode) {
+            $this->assertMatchesRegularExpression("/^[{$alphabet}]{6}$/", $joinCode);
+        }
+
         // The build plan's test data: an empty subject and a class of 45.
         $this->assertTrue(Subject::doesntHave('enrollments')->exists());
         $this->assertSame(45, Subject::withCount('enrollments')->get()->max('enrollments_count'));
