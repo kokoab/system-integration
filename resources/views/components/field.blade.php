@@ -8,10 +8,17 @@
 @endphp
 <div class="mb-3">
     <label for="{{ $id }}" class="form-label">{{ $label }}</label>
+    @if ($type === 'password')<div class="password-field">@endif
     <input type="{{ $type }}" name="{{ $name }}" id="{{ $id }}" value="{{ $current }}"
         @if ($describedBy) aria-describedby="{{ $describedBy }}" @endif
         @if ($hasError) aria-invalid="true" @endif
         {{ $attributes->except('id')->class(['form-control', 'is-invalid' => $hasError]) }}>
+    @if ($type === 'password')
+        <button type="button" class="btn btn-icon password-toggle" data-password-toggle="{{ $id }}" aria-label="Show password" aria-pressed="false" hidden>
+            <x-icon name="eye" />
+        </button>
+        </div>
+    @endif
     @if ($help)
         <div class="form-text text-soft" id="{{ $id }}-help">{{ $help }}</div>
     @endif

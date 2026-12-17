@@ -1,5 +1,4 @@
-@props(['blue' => false])
-{{-- The Talaan logo and name. White on the blue sidebar and top bar, blue on the sign-in card. --}}
-<a href="{{ url('/') }}" {{ $attributes->class(['brand', 'brand-blue' => $blue]) }}>
-    <img src="{{ asset($blue ? 'images/logo-blue.svg' : 'images/logo.svg') }}" alt="" width="28" height="28">Talaan
+{{-- The Talaan logo and name, white on the blue sidebar, top bar and cover. --}}
+<a href="{{ url('/') }}" {{ $attributes->class('brand') }}>
+    <img src="{{ asset('images/logo.svg') }}" alt="" width="28" height="28">Talaan
 </a>

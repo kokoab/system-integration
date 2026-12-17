@@ -6,5 +6,5 @@
         <x-field label="Password" name="password" type="password" autocomplete="current-password" required />
         <x-button class="w-100 mt-2">Sign in</x-button>
     </form>
-    <p class="mt-4 mb-0 text-center">New student? <a href="{{ route('register') }}">Register</a></p>
+    <p class="mt-3 mb-0 text-center"><a href="{{ route('register') }}">Create account</a></p>
 </x-layouts.guest>

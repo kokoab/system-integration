@@ -171,6 +171,11 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
 }
 
 .search-field { position: relative; }
+
+/* Password fields: show or hide what was typed. The button appears only when JavaScript runs. */
+.password-field { position: relative; }
+.password-field .form-control { padding-right: 3rem; }
+.password-toggle { position: absolute; top: 0; right: 0; height: 100%; border: 0; color: var(--soft-ink); }
 .search-field .icon { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--soft-ink); }
 .search-field .form-control { padding-left: 2.5rem; }
 
@@ -340,7 +345,6 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
 }
 
 .brand:hover { color: #fff; }
-.brand-blue, .brand-blue:hover { color: var(--cover); }
 
 .nav-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.25rem; }
 
@@ -444,11 +448,31 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
     .back-link { min-height: 44px; }
 }
 
-/* ---------- Guest pages (sign in, register, errors) ---------- */
+/* ---------- Guest pages (sign in, register, errors): a white card on the blue cover ---------- */
 
-.guest-shell { min-height: 100vh; display: grid; place-items: center; padding: 2rem 1rem; }
-.guest-card { width: 100%; max-width: 440px; padding: 2rem; }
-.guest-card .brand { padding: 0 0 1.5rem; }
+.guest-page { background: var(--cover); }
+.guest-shell { position: relative; min-height: 100vh; display: grid; place-items: center; padding: 5rem 1rem 2rem; }
+.guest-stack { width: 100%; max-width: 400px; }
+.guest-stack-wide { max-width: 560px; }
+.guest-stack .brand { padding: 0; }
+.guest-corner-brand { position: absolute; top: 1.5rem; left: 1.5rem; }
+.guest-card { padding: 2rem; border: 0; }
+
+/* The student's own name, the one expressive moment (DESIGN.md). */
+.guest-signature {
+    margin: 0 0 1.5rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.35);
+    color: #fff;
+    font-family: "Playwrite US Trad", cursive;
+    font-size: clamp(2rem, 6vw, 3.25rem);
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 575.98px) {
+    .guest-card { padding: 1.5rem; }
+}
 
 /* ---------- Empty states ---------- */
 
