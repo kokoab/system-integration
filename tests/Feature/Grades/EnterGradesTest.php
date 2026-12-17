@@ -144,7 +144,13 @@ class EnterGradesTest extends TestCase
     {
         $first = $this->enroll();
         $second = $this->enroll();
-        Enrollment::updating(fn (Enrollment $enrollment) => $enrollment->id === $second->id ? throw new RuntimeException('Database went away') : null);
+        // Whichever update runs second fails, so the order the service saves in doesn't matter.
+        $updates = 0;
+        Enrollment::updating(function () use (&$updates) {
+            if (++$updates === 2) {
+                throw new RuntimeException('Database went away');
+            }
+        });
 
         try {
             $this->withoutExceptionHandling()->save([$first->id => '1.25', $second->id => '2.00']);
@@ -155,7 +161,8 @@ class EnterGradesTest extends TestCase
             Enrollment::flushEventListeners();
         }
 
-        $this->assertNull($first->fresh()->grade, 'The first grade is rolled back with the second.');
+        $this->assertSame(2, $updates, 'Both grades were attempted.');
+        $this->assertNull($first->fresh()->grade, 'The grade written before the failure is rolled back.');
         $this->assertNull($second->fresh()->grade);
     }
 
