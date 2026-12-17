@@ -8,24 +8,26 @@ Three tiers. The interface never talks to the database directly.
 
 | Component | What it does | What we use |
 |---|---|---|
-| User interface | Pages for students, teachers and administrators | Web browser showing Blade pages styled with Bootstrap |
+| User interface | Pages for students, teachers and administrators, and a mobile app for students | Web browser showing Blade pages styled with Bootstrap; a Flutter app for students on Android |
 | Network | Carries requests and responses | HTTP from the browser to nginx at `localhost`, then Docker's internal network between the containers |
 | Application server | Checks each request and applies the rules | Laravel (PHP) behind nginx |
 | Security | Confirms who the user is and what their role allows | Laravel sign-in with hashed passwords, roles and permissions, policies |
 | Database server | Stores the records | MySQL |
 | Hardware | Runs everything | The presenter's laptop: it runs the browser and the three Docker containers |
 
-Everything runs in Docker on one laptop: an `nginx` container, an `app` container with PHP, and a `mysql` container. Nothing is deployed online.
+The server side runs in Docker on one laptop: an `nginx` container, an `app` container with PHP, and a `mysql` container. Nothing is deployed online.
+
+The student mobile app is a second client of the same application server. It calls a small JSON API (`/api/...`) with a Sanctum token instead of a browser cookie. In the demo it runs in the Android emulator on the same laptop and reaches the server at `10.0.2.2:8088`, the emulator's address for the laptop, so nothing is opened to the network. The app is built with Flutter on the laptop, outside Docker.
 
 ## What each role can do
 
 | Function | Student | Teacher | Administrator |
 |---|---|---|---|
 | Registration | Registers own account | | Adds teacher accounts |
-| Sign in and out | Student ID and password | Employee ID and password | Employee ID and password |
-| Profile | Views own, edits own name | | Views and edits all students, including course and student ID |
-| Subject enrollment | Joins a subject with its join code | Creates subjects, each with a join code, and sees who joined | Views all subjects and who joined |
-| Grades | Views own | Enters and changes grades in own subjects | Views all, read only |
+| Sign in and out | Student ID and password, on the website or the app | Employee ID and password | Employee ID and password |
+| Profile | Views own, edits own name (website or app) | | Views and edits all students, including course and student ID |
+| Subject enrollment | Joins a subject with its join code (website or app) | Creates subjects, each with a join code, and sees who joined | Views all subjects and who joined |
+| Grades | Views own (website or app) | Enters and changes grades in own subjects | Views all, read only |
 
 The first administrator and the demo data come from the database seeder.
 
@@ -85,7 +87,7 @@ The server checks every form; the browser's own checks are off so the server's m
 
 ## Out of scope
 
-Mobile app, iPad and phone layouts beyond a working small-screen menu, announcements, dashboards and charts, teacher and administrator profile pages, changing or resetting passwords, deleting subjects, filters and sorting, email, payments, schedules, file uploads, more than one semester, deployment online.
+Mobile app for teachers and administrators, registering from the app, iPad layouts, announcements, dashboards and charts, teacher and administrator profile pages, changing or resetting passwords, deleting subjects, filters and sorting, email, payments, schedules, file uploads, more than one semester, deployment online.
 
 ## Decisions
 
@@ -94,7 +96,8 @@ Mobile app, iPad and phone layouts beyond a working small-screen menu, announcem
 - **Sign in with an ID number, not email (17 Dec 2026).** Students use their student ID, staff their employee ID. A password stays, because student IDs are widely known and authentication is one of the six graded functions.
 - **Join codes instead of an administrator assigning subjects (17 Dec 2026).** Teachers create subjects, as in Google Classroom.
 - **Permissions follow SIS Projects (17 Dec 2026).** Named permissions per role, seeded, checked by route middleware. Policies are added for ownership, which SIS doesn't check.
-- **Mobile app, announcements and dashboards cut (17 Dec 2026).** Not in the handout. Each role lands on its main page instead of a dashboard.
+- **Announcements and dashboards cut (17 Dec 2026).** Not in the handout. Each role lands on its main page instead of a dashboard.
+- **Student mobile app added back (17 Dec 2026).** The owner asked for it so the system shows two separate applications, a website and a phone app, sharing one API and database: integration between applications, not only between tiers. Students only: sign in, My subjects with grades, join a subject, edit their name. Registration, teachers and administrators stay on the website. Flutter on Android, run in the emulator; the API uses Laravel Sanctum tokens. Android SDK installed with the command-line tools, not Android Studio (owner's choice).
 - **Students list pages through results (17 Dec 2026).** 20 per page with search, so it keeps working with thousands of students.
 - **Seeded and documented for anyone who pulls the repository (17 Dec 2026).** The database seeder creates roles, permissions, courses, the administrator and demo data. The README explains setup.
 - **No agent runs above high effort (17 Dec 2026).**
