@@ -82,6 +82,8 @@
 h1, .page-title { font-size: 1.75rem; font-weight: 600; margin: 0; }
 h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
 .text-soft { color: var(--soft-ink); }
+/* A key figure, such as a join code to share: 32 px (DESIGN.md "Type"). */
+.key-figure { font-size: 2rem; font-weight: 600; line-height: 1.2; }
 .signature { font-family: "Playwrite US Trad", cursive; font-size: 1.75rem; color: var(--cover); overflow-wrap: anywhere; }
 
 /* ---------- Buttons (tab shape) ---------- */
