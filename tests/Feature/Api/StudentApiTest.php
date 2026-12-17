@@ -177,6 +177,20 @@ class StudentApiTest extends TestCase
         $this->getJson('/api/my-subjects', ['Authorization' => "Bearer {$phone}"])->assertUnauthorized();
     }
 
+    public function test_api_answers_json_even_without_asking_for_it(): void
+    {
+        $student = $this->student();
+        $token = $student->createToken('talaan-app')->plainTextToken;
+
+        $this->get('/api/my-subjects', ['Authorization' => "Bearer {$token}"])
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/json')
+            ->assertJsonStructure(['data']);
+        $this->post('/api/my-subjects', ['join_code' => 'ZZZZ22'], ['Authorization' => "Bearer {$token}"])
+            ->assertStatus(422)
+            ->assertJsonPath('errors.join_code.0', 'No subject has this join code.');
+    }
+
     public function test_api_routes_are_all_guarded(): void
     {
         foreach (app('router')->getRoutes() as $route) {

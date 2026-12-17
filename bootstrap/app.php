@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AnswerWithJson;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\LostConnectionDetector;
 use Illuminate\Database\QueryException;
@@ -19,6 +20,8 @@ return Application::configure(basePath: dirname(__DIR__))
         commands: __DIR__.'/../routes/console.php',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->api(prepend: [AnswerWithJson::class]);
+
         $middleware->alias([
             'permission' => PermissionMiddleware::class,
         ]);
