@@ -1,6 +1,7 @@
 @props(['title'])
 {{-- Signed-in pages: sidebar, small-screen top bar and the page content. --}}
 <x-layouts.document :title="$title">
+    <a href="#main" class="skip-link">Skip to content</a>
     <div class="app-shell">
         <x-sidebar :user="auth()->user()" />
         <div class="app-main">
@@ -10,7 +11,7 @@
                     <x-icon name="menu" />
                 </button>
             </header>
-            <main class="app-content">{{ $slot }}</main>
+            <main class="app-content" id="main" tabindex="-1">{{ $slot }}</main>
         </div>
     </div>
     <x-flash />

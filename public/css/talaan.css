@@ -246,7 +246,7 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
     min-height: var(--control-height);
     padding: 0 0.5rem;
     border: 1px solid transparent;
-    border-bottom-color: var(--rule);
+    border-bottom-color: var(--field-edge);
     border-radius: var(--radius-control);
     background: transparent;
     color: var(--cover);
@@ -254,6 +254,7 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
     font-variant-numeric: tabular-nums;
 }
 
+.grade-input:placeholder-shown { background: var(--desk); }
 .grade-input:hover { border-color: var(--rule); }
 .grade-input:focus { outline: none; border-color: var(--cover); background: var(--paper); box-shadow: 0 0 0 0.2rem var(--bs-focus-ring-color); }
 
@@ -261,7 +262,7 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
 .grade-cell.is-edited .grade-input { background: var(--tint); }
 .grade-cell.is-edited .grade-old { display: inline; }
 .grade-cell.is-invalid .grade-input { border-color: var(--red-pen); background: var(--paper); }
-.grade-error { flex-basis: 100%; color: var(--red-pen); font-size: 0.875rem; }
+.grade-error { flex-basis: 100%; color: var(--red-pen); font-size: 0.875rem; white-space: nowrap; }
 
 /* A changed posted grade in the confirmation dialog. */
 .grade-change { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--rule); }
@@ -408,6 +409,15 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
 }
 
 .topbar .btn-icon { color: #fff; border-color: rgba(255, 255, 255, 0.4); }
+.topbar .brand { min-height: 44px; }
+
+/* Keyboard users can jump past the sidebar. Hidden until focused. */
+.skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 1100; padding: 0.75rem 1rem; border-radius: var(--radius-control); background: var(--ink); color: #fff; }
+.skip-link:focus { top: 1rem; }
+
+/* One visible focus ring for everything a keyboard can reach. */
+:focus-visible { outline: 3px solid var(--cover); outline-offset: 2px; }
+.sidebar :focus-visible, .topbar :focus-visible, .guest-page .brand:focus-visible { outline-color: #fff; }
 
 .app-content {
     max-width: var(--content-max);

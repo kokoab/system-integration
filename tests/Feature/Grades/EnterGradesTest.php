@@ -172,7 +172,7 @@ class EnterGradesTest extends TestCase
         $empty = $this->enroll();
 
         $this->save([$posted->id => '', $empty->id => '2.00'], ['confirmed' => '1'])
-            ->assertSessionHasErrors(["grades.{$posted->id}" => "A posted grade can't be removed."])
+            ->assertSessionHasErrors(["grades.{$posted->id}" => "Can't be removed"])
             ->assertSessionHasInput('grades');
 
         $this->assertSame('1.50', $posted->fresh()->grade);

@@ -26,7 +26,7 @@
         @endforeach
         <x-slot:empty>
             @if ($term !== '')
-                <x-empty-state icon="search-x" title="No students match “{{ $term }}”">
+                <x-empty-state icon="search-x" :title="'No students match “'.$term.'”'">
                     <x-button variant="secondary" :href="route('admin.students.index')">Clear search</x-button>
                 </x-empty-state>
             @elseif ($studentCount === 0)

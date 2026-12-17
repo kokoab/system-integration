@@ -17,7 +17,7 @@
 @endphp
 <div @class(['grade-cell', 'is-edited' => $edited, 'is-invalid' => $error]) data-original="{{ $original }}">
     <input type="text" inputmode="decimal" name="{{ $name }}" id="{{ $id }}" value="{{ $value }}"
-        aria-label="{{ $label }}" autocomplete="off"
+        aria-label="{{ $label }}" autocomplete="off" placeholder=" "
         @if ($error) aria-invalid="true" aria-describedby="{{ $id }}-error" @endif
         {{ $attributes->class('grade-input') }}>
     @if ($original !== null)

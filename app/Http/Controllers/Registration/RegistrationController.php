@@ -28,11 +28,16 @@ class RegistrationController extends Controller
         // A new session ID after signing in prevents session fixation.
         $request->session()->regenerate();
 
-        return redirect()->route('register.done');
+        // The confirmation is shown once, right after registering.
+        return redirect()->route('register.done')->with('registered', true);
     }
 
-    public function done(Request $request): View
+    public function done(Request $request): View|RedirectResponse
     {
+        if (! $request->session()->has('registered')) {
+            return redirect()->route('home');
+        }
+
         return view('registration.done', ['user' => $request->user()->load('student.course')]);
     }
 }

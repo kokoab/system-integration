@@ -68,7 +68,7 @@ class SaveGrades
             if ($submitted !== null) {
                 $enrollment->grade = $submitted;
             } elseif ($enrollment->hasGrade()) {
-                $errors["grades.{$enrollment->id}"] = "A posted grade can't be removed.";
+                $errors["grades.{$enrollment->id}"] = "Can't be removed";
             }
         }
 

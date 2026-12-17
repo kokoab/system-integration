@@ -18,6 +18,20 @@ class DatabaseUnavailableTest extends TestCase
             ->assertSee("Can't connect. Check your connection.");
     }
 
+    public function test_try_again_after_a_failed_form_goes_back_to_the_form(): void
+    {
+        Route::put('/test-database', function () {
+            $pdoException = new PDOException('SQLSTATE[HY000] [2002] Connection refused');
+            $pdoException->errorInfo = ['HY000', 2002, 'Connection refused'];
+
+            throw new QueryException('mysql', 'select 1', [], $pdoException);
+        });
+
+        $this->from('/subjects/2')->put('/test-database')
+            ->assertStatus(503)
+            ->assertSee('href="'.url('/subjects/2').'"', false);
+    }
+
     public function test_other_database_errors_stay_a_normal_error(): void
     {
         $this->routeThatThrows(1064, 'SQLSTATE[42000]: Syntax error');

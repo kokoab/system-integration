@@ -49,3 +49,20 @@ document.querySelectorAll('[data-filter]').forEach((box) => {
         }
     });
 });
+
+// A dialog puts the cursor in its first field, so typing starts at once.
+document.querySelectorAll('.modal').forEach((dialog) => {
+    dialog.addEventListener('shown.bs.modal', () => {
+        dialog.querySelector('.modal-body input:not([type=hidden]), .modal-body select, .modal-body textarea')?.focus();
+    });
+});
+
+// Widening the window past 992 px turns the menu back into the sidebar, so close the open menu
+// (otherwise its dimming layer stays over the page).
+const desktop = window.matchMedia('(min-width: 992px)');
+desktop.addEventListener('change', (event) => {
+    const sidebar = document.getElementById('sidebar');
+    if (event.matches && sidebar) {
+        bootstrap.Offcanvas.getInstance(sidebar)?.hide();
+    }
+});

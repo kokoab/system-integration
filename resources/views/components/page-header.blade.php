@@ -3,11 +3,11 @@
     Page title with an optional count, back link, meta slot (beside the title, for example a join code)
     and actions on the right. Sticky keeps it in view while the page scrolls.
 --}}
-<div>
+<div @class(['page-header-sticky' => $sticky])>
     @if ($backHref)
         <a href="{{ $backHref }}" class="back-link"><x-icon name="chevron-left" />{{ $backLabel }}</a>
     @endif
-    <div @class(['page-header', 'page-header-sticky' => $sticky])>
+    <div class="page-header">
         <div class="page-header-title">
             <h1 class="page-title">{{ $title }}</h1>
             @if ($count !== null)

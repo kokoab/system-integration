@@ -18,7 +18,7 @@ use Tests\TestCase;
 #[Group('access')]
 class RouteAccessTest extends TestCase
 {
-    private const STUDENT_PAGES = ['my-subjects.index', 'profile.edit', 'register.done'];
+    private const STUDENT_PAGES = ['my-subjects.index', 'profile.edit'];
 
     private const TEACHER_PAGES = ['subjects.index'];
 
@@ -166,6 +166,18 @@ class RouteAccessTest extends TestCase
 
             $guarded = collect($middleware)->contains(fn ($m) => is_string($m) && (str_starts_with($m, 'permission:') || str_starts_with($m, 'can:')));
             $this->assertTrue($guarded, "{$route->uri()} needs a permission or ownership check.");
+        }
+    }
+
+    public function test_account_created_shows_only_right_after_registering(): void
+    {
+        $this->signInAsStudent();
+        $this->get(route('register.done'))->assertRedirect(route('home'));
+        $this->withSession(['registered' => true])->get(route('register.done'))->assertOk();
+
+        foreach (['signInAsTeacher', 'signInAsAdministrator'] as $signIn) {
+            $this->{$signIn}();
+            $this->get(route('register.done'))->assertForbidden();
         }
     }
 
