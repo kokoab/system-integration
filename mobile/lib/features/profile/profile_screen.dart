@@ -22,19 +22,50 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   late final TextEditingController name;
   String? error;
-  bool busy = false;
+  bool busy = false, failed = false, loading = true, failedSave = false;
   @override
   void initState() {
     super.initState();
     name = TextEditingController(
       text: widget.session.student?['name']?.toString() ?? '',
     );
+    load();
   }
 
   @override
   void dispose() {
     name.dispose();
     super.dispose();
+  }
+
+  Future<void> load() async {
+    setState(() => loading = true);
+    try {
+      final data = await widget.session.request('GET', '/profile');
+      if (!mounted) return;
+      widget.session.updateStudent(
+        Map<String, dynamic>.from(data['data'] as Map),
+      );
+      if (!mounted) return;
+      if (!failedSave) {
+        name.text = widget.session.student?['name']?.toString() ?? '';
+      }
+      setState(() {
+        failed = false;
+        failedSave = false;
+        loading = false;
+      });
+    } on ApiException catch (e) {
+      if (!mounted) return;
+      if (e.status == 401) {
+        widget.onSignedOut();
+      } else {
+        setState(() {
+          failed = true;
+          loading = false;
+        });
+      }
+    }
   }
 
   Future<void> save() async {
@@ -61,7 +92,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
         widget.onSignedOut();
         return;
       }
-      if (e.errors['name'] != null) {
+      if (e.status == 0 || e.status == 503) {
+        setState(() {
+          failed = true;
+          failedSave = true;
+        });
+      } else if (e.errors['name'] != null) {
         setState(() => error = e.errors['name']);
       } else {
         showTalaanMessage(context, e.message);
@@ -104,93 +140,103 @@ class _ProfileScreenState extends State<ProfileScreen> {
               style: TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 16),
-            CardFrame(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 64,
-                        height: 64,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: tint,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          initials,
-                          style: const TextStyle(
-                            color: blue,
-                            fontSize: 22,
-                            fontWeight: FontWeight.w600,
+            if (loading)
+              const Center(child: CircularProgressIndicator())
+            else if (failed)
+              StateCard(
+                icon: LucideIcons.wifiOff,
+                message: connectionMessage,
+                action: 'Try again',
+                onPressed: load,
+              )
+            else
+              CardFrame(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 64,
+                          height: 64,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: tint,
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            initials,
+                            style: const TextStyle(
+                              color: blue,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            PlaywriteName(student['name']?.toString() ?? ''),
-                            Row(
-                              children: [
-                                const Icon(
-                                  LucideIcons.contact,
-                                  color: softInk,
-                                  size: 18,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    student['id_number']?.toString() ?? '',
-                                    style: const TextStyle(color: softInk),
+                        const SizedBox(width: 16),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              PlaywriteName(student['name']?.toString() ?? ''),
+                              Row(
+                                children: [
+                                  const Icon(
+                                    LucideIcons.contact,
+                                    color: softInk,
+                                    size: 18,
                                   ),
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 4),
-                            Row(
-                              children: [
-                                const Icon(
-                                  LucideIcons.graduationCap,
-                                  color: softInk,
-                                  size: 18,
-                                ),
-                                const SizedBox(width: 8),
-                                Expanded(
-                                  child: Text(
-                                    student['course']?.toString() ?? '',
-                                    style: const TextStyle(color: softInk),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      student['id_number']?.toString() ?? '',
+                                      style: const TextStyle(color: softInk),
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ),
-                          ],
+                                ],
+                              ),
+                              const SizedBox(height: 4),
+                              Row(
+                                children: [
+                                  const Icon(
+                                    LucideIcons.graduationCap,
+                                    color: softInk,
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: 8),
+                                  Expanded(
+                                    child: Text(
+                                      student['course']?.toString() ?? '',
+                                      style: const TextStyle(color: softInk),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 24),
-                  LabelledField(
-                    label: 'Full name',
-                    controller: name,
-                    error: error,
-                    maxLength: 100,
-                    onChanged: (_) {
-                      if (error != null) setState(() => error = null);
-                    },
-                  ),
-                  const SizedBox(height: 20),
-                  TalaanButton(
-                    label: 'Save changes',
-                    onPressed: busy ? null : save,
-                  ),
-                ],
+                      ],
+                    ),
+                    const SizedBox(height: 24),
+                    LabelledField(
+                      label: 'Full name',
+                      controller: name,
+                      error: error,
+                      maxLength: 100,
+                      onChanged: (_) {
+                        if (error != null) setState(() => error = null);
+                      },
+                    ),
+                    const SizedBox(height: 20),
+                    TalaanButton(
+                      label: 'Save changes',
+                      onPressed: busy ? null : save,
+                    ),
+                  ],
+                ),
               ),
-            ),
             const SizedBox(height: 16),
             TalaanButton(
               label: 'Sign out',

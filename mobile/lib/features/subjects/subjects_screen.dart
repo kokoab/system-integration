@@ -22,6 +22,17 @@ class SubjectsScreen extends StatefulWidget {
 class _SubjectsScreenState extends State<SubjectsScreen> {
   List<dynamic>? subjects;
   bool failed = false, showingMessage = false;
+  final buttonKey = GlobalKey();
+  double buttonHeight = 0;
+
+  void measureButton() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final height = buttonKey.currentContext?.size?.height ?? 0;
+      if (height != buttonHeight) setState(() => buttonHeight = height);
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -71,63 +82,83 @@ class _SubjectsScreenState extends State<SubjectsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Stack(
-        children: [
-          RefreshIndicator(
-            onRefresh: load,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 160),
-              children: [
-                PlaywriteName(
-                  widget.session.student?['name']?.toString() ?? '',
+  Widget build(BuildContext context) {
+    measureButton();
+    final buttonBottom = showingMessage ? 84.0 : 16.0;
+    return Scaffold(
+      body: SafeArea(
+        child: Stack(
+          children: [
+            RefreshIndicator(
+              onRefresh: load,
+              child: ListView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.fromLTRB(
+                  16,
+                  0,
+                  16,
+                  buttonHeight + buttonBottom + 56,
                 ),
-                const SizedBox(height: 12),
-                const Text(
-                  'My subjects',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
-                ),
-                const SizedBox(height: 14),
-                if (failed)
-                  StateCard(
-                    icon: LucideIcons.wifiOff,
-                    message: connectionMessage,
-                    action: 'Try again',
-                    onPressed: load,
-                  )
-                else if (subjects == null)
-                  ...List.generate(5, (_) => const SubjectSkeleton())
-                else if (subjects!.isEmpty)
-                  StateCard(
-                    icon: LucideIcons.bookOpen,
-                    message: 'No subjects yet',
-                    action: 'Join a subject',
-                    actionIcon: LucideIcons.plus,
-                    onPressed: join,
-                  )
-                else
-                  ...subjects!.map(
-                    (s) => SubjectCard(Map<String, dynamic>.from(s as Map)),
+                children: [
+                  PlaywriteName(
+                    widget.session.student?['name']?.toString() ?? '',
                   ),
-              ],
-            ),
-          ),
-          if (!failed && (subjects == null || subjects!.isNotEmpty))
-            Positioned(
-              right: 16,
-              bottom: showingMessage ? 84 : 16,
-              child: TalaanButton(
-                label: 'Join a subject',
-                icon: LucideIcons.plus,
-                onPressed: join,
+                  const SizedBox(height: 12),
+                  const Text(
+                    'My subjects',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 14),
+                  if (failed)
+                    StateCard(
+                      icon: LucideIcons.wifiOff,
+                      message: connectionMessage,
+                      action: 'Try again',
+                      onPressed: load,
+                    )
+                  else if (subjects == null)
+                    ...List.generate(5, (_) => const SubjectSkeleton())
+                  else if (subjects!.isEmpty)
+                    StateCard(
+                      icon: LucideIcons.bookOpen,
+                      message: 'No subjects yet',
+                      action: 'Join a subject',
+                      actionIcon: LucideIcons.plus,
+                      onPressed: join,
+                    )
+                  else
+                    ...subjects!.map(
+                      (s) => SubjectCard(Map<String, dynamic>.from(s as Map)),
+                    ),
+                ],
               ),
             ),
-        ],
+            if (!failed && (subjects == null || subjects!.isNotEmpty))
+              Positioned(
+                right: 16,
+                bottom: buttonBottom,
+                child: NotificationListener<SizeChangedLayoutNotification>(
+                  onNotification: (_) {
+                    measureButton();
+                    return false;
+                  },
+                  child: SizeChangedLayoutNotifier(
+                    child: SizedBox(
+                      key: buttonKey,
+                      child: TalaanButton(
+                        label: 'Join a subject',
+                        icon: LucideIcons.plus,
+                        onPressed: join,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class JoinSheet extends StatefulWidget {

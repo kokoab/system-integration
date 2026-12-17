@@ -113,13 +113,115 @@ void main() {
     await tester.pump();
     expect(tester.widget<TextField>(field).controller!.text, 'N3TW4K');
   });
-  testWidgets('profile rejects invalid names', (tester) async {
-    final s = session((_) => http.Response('{}', 200));
+  testWidgets('last grade clears join button at text scale 2', (tester) async {
+    final font = FontLoader('HankenGrotesk')
+      ..addFont(rootBundle.load('assets/fonts/HankenGrotesk.ttf'));
+    await font.load();
+    tester.view.physicalSize = const Size(375, 600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final s = session(
+      (r) => r.method == 'GET'
+          ? http.Response(
+              '{"data":[{"title":"A subject","code":"A","teacher":"Teacher","grade":"1.25"},{"title":"Last subject","code":"B","teacher":"Teacher","grade":"2.75"}]}',
+              200,
+            )
+          : http.Response('{"message":"X"}', 201),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(fontFamily: 'HankenGrotesk'),
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: const TextScaler.linear(2)),
+          child: child!,
+        ),
+        home: SubjectsScreen(session: s, onUnauthorized: () {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Join a subject'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Join code'),
+      'ABC123',
+    );
+    await tester.tap(find.text('Join'));
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.drag(find.byType(ListView).first, const Offset(0, -2000));
+    await tester.pump(const Duration(milliseconds: 400));
+    final grade = tester.getRect(find.text('2.75'));
+    final button = tester.getRect(
+      find.widgetWithText(TalaanButton, 'Join a subject'),
+    );
+    expect(grade.overlaps(button), isFalse);
+    final lastCard = tester.getRect(
+      find.ancestor(of: find.text('2.75'), matching: find.byType(SubjectCard)),
+    );
+    expect(lastCard.bottom, lessThanOrEqualTo(button.top - 56));
+  });
+  testWidgets('profile retries failed load and failed save', (tester) async {
+    var offline = true;
+    final s = session((r) {
+      if (offline) return http.Response('{}', 503);
+      return r.method == 'GET'
+          ? http.Response(
+              '{"data":{"name":"Lia","id_number":"1","course":"BSIT"}}',
+              200,
+            )
+          : http.Response(
+              '{"message":"Profile saved.","student":{"name":"Lia","id_number":"1","course":"BSIT"}}',
+              200,
+            );
+    });
     await tester.pumpWidget(
       MaterialApp(
         home: ProfileScreen(session: s, onSignedOut: () {}, onUpdated: () {}),
       ),
     );
+    await tester.pumpAndSettle();
+    expect(find.text(connectionMessage), findsOneWidget);
+    expect(find.byType(StateCard), findsOneWidget);
+    offline = false;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('Save changes'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Full name'),
+      'Lia Draft',
+    );
+    offline = true;
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+    expect(find.text(connectionMessage), findsOneWidget);
+    expect(find.byType(StateCard), findsOneWidget);
+    offline = false;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('Save changes'), findsOneWidget);
+    expect(
+      tester
+          .widget<TextField>(find.widgetWithText(TextField, 'Full name'))
+          .controller!
+          .text,
+      'Lia Draft',
+    );
+  });
+  testWidgets('profile rejects invalid names', (tester) async {
+    final s = session(
+      (_) => http.Response(
+        '{"data":{"name":"Lia","id_number":"1","course":"BSIT"}}',
+        200,
+      ),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProfileScreen(session: s, onSignedOut: () {}, onUpdated: () {}),
+      ),
+    );
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextField, 'Full name'),
       'Lia 2',
@@ -227,7 +329,12 @@ void main() {
   testWidgets('profile shows server validation and success', (tester) async {
     var invalid = true;
     final s = session(
-      (r) => invalid
+      (r) => r.method == 'GET'
+          ? http.Response(
+              '{"data":{"name":"Lia","id_number":"1","course":"BSIT"}}',
+              200,
+            )
+          : invalid
           ? http.Response(
               '{"message":"Invalid","errors":{"name":["Server rejected this name."]}}',
               422,
@@ -242,6 +349,7 @@ void main() {
         home: ProfileScreen(session: s, onSignedOut: () {}, onUpdated: () {}),
       ),
     );
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Save changes'));
     await tester.pumpAndSettle();
     expect(find.text('Server rejected this name.'), findsOneWidget);

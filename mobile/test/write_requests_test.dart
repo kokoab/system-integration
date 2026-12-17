@@ -98,6 +98,12 @@ void main() {
         Session(
             api: ApiClient(
               client: MockClient((r) async {
+                if (r.method == 'GET') {
+                  return http.Response(
+                    '{"data":{"name":"Lia","id_number":"2026-01458","course":"BSIT"}}',
+                    200,
+                  );
+                }
                 writes++;
                 expect(jsonDecode(r.body), {'name': 'Lia Mercado'});
                 return http.Response('{"message":"offline"}', 503);
@@ -115,6 +121,7 @@ void main() {
         home: ProfileScreen(session: s, onSignedOut: () {}, onUpdated: () {}),
       ),
     );
+    await tester.pumpAndSettle();
     await tester.enterText(
       find.widgetWithText(TextField, 'Full name'),
       '  Lia   Mercado  ',
