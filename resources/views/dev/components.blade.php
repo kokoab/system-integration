@@ -28,7 +28,7 @@
                 </div>
                 <div class="card p-4">
                     <h2 class="section-title mb-3">People and tags</h2>
-                    <div class="d-flex align-items-center gap-3 mb-3">
+                    <div class="d-flex flex-wrap align-items-center gap-3 mb-3">
                         <x-avatar name="Lia Mercado" />
                         <x-avatar name="Lia Mercado" size="lg" />
                         <x-avatar name="Lia Mercado" size="xl" />
