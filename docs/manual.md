@@ -111,6 +111,7 @@ The administrator's password is the `ADMIN_PASSWORD` you set in `.env`.
 |---|---|---|
 | **Enter your ID number.** | The ID number box is empty. | Type your ID number. |
 | **Enter your password.** | The password box is empty. | Type your password. |
+| **Use 72 characters or fewer.** | The password is longer than any password the system accepts. | Check that you typed your password, not something pasted by mistake. |
 | **Wrong ID number or password.** | No account matches. The app doesn't say which one is wrong, so nobody can find out which ID numbers exist. | Check both and try again. |
 | **Too many attempts. Wait a minute, then try again.** | Five sign-in attempts in one minute for the same ID number. This slows down anyone guessing passwords. | Wait one minute, then press **Go back** and sign in. |
 
@@ -135,10 +136,16 @@ If something needs fixing, a message appears under the field. Everything you typ
 | Message | What to do |
 |---|---|
 | **Enter your full name.** / **Enter your student ID.** / **Choose a course.** / **Enter a password.** | Fill in the empty field. |
+| **Use at least 2 characters.** (name) | Type your full name. |
+| **Use 100 characters or fewer.** (name) | Shorten the name, for example by using an initial for a middle name. |
+| **Use letters, spaces, hyphens, apostrophes and periods only.** | Remove digits and symbols. The name must start with a letter. Names such as "Ma. Cristina O'Brien-Santos" and letters such as ñ and é are fine. |
 | **Use the format 2026-01458.** | Type the student ID as 4 digits, a dash and 5 digits. |
 | **This student ID is already used.** | Someone has already registered this ID. Check your ID; if it's yours, ask the administrator. |
 | **Use at least 8 characters.** | Choose a longer password. |
+| **Use 72 characters or fewer.** | Choose a shorter password. The system can't use more than 72 characters of a password. |
 | **The passwords don't match.** | Type the same password in both boxes. |
+
+Extra spaces in a name are removed when it's saved, so "  Ana   Dela Rosa " becomes "Ana Dela Rosa". Each box also stops accepting typing at its limit.
 
 ### The Account created page
 
@@ -156,7 +163,7 @@ Your teacher gives you a six-character join code, such as `K7P2QX`.
 |---|---|
 | **Enter the join code.** | Type the code. |
 | **A join code has 6 characters.** | Check the code; it has exactly six letters and digits. |
-| **No subject has this join code.** | Check the code with your teacher. Codes never use 0, O, 1 or I, so a character that looks like one of those is another. |
+| **No subject has this join code.** | Check the code with your teacher. Codes use only capital letters and digits, and never 0, O, 1 or I, so a character that looks like one of those is another. |
 | **You already joined this subject.** | Nothing to do. It's already in your list. |
 
 ### Read your grades
@@ -168,6 +175,8 @@ Your teacher gives you a six-character join code, such as `K7P2QX`.
 1. Press **Profile** in the menu.
 2. Change **Full name** and press **Save changes**. **Profile saved.** appears.
 
+The name follows the same rules as on registration: 2 to 100 characters, made of letters, spaces, hyphens, apostrophes and periods.
+
 Your student ID and course are shown but can't be changed here. If they're wrong, ask the administrator.
 
 ---
@@ -177,8 +186,18 @@ Your student ID and course are shown but can't be changed here. If they're wrong
 ### Create a subject and share its join code
 
 1. On **Subjects**, press **Create subject**.
-2. Type the **Code**, for example `IT 311`, and the **Title**.
+2. Type the **Code** and the **Title**.
+   - **Code:** 2 to 6 letters, a space and a number of 2 to 4 digits, with an optional letter at the end, such as `IT 311` or `CS 101A`. It's saved in capitals, and the space is added for you: `it221` is saved as `IT 221`.
+   - **Title:** 3 to 150 characters.
 3. Press **Create subject**.
+
+| Message | What to do |
+|---|---|
+| **Enter the subject code.** / **Enter the subject title.** | Fill in the empty field. |
+| **Use letters, a space and a number, for example IT 221.** | Type the code as letters, then the number, such as `IT 221`. |
+| **A subject code has up to 20 characters.** | Shorten the code. |
+| **Use at least 3 characters.** | Type the full subject title. |
+| **A subject title has up to 150 characters.** | Shorten the title. |
 
 The app opens the new subject's class list and creates its join code. Until students join, the page shows **No students yet** with the join code in large letters. Read or show this code to your class; they type it under **Join a subject**. The code also stays on your **Subjects** list, in the **Join code** column, and at the top of the class list once students have joined.
 
@@ -219,7 +238,7 @@ New grades for students who had none don't need this confirmation. Nothing is sa
 
 ### Why a posted grade can't be removed
 
-An empty grade field means "not entered yet". If a posted grade could be emptied, a student who had a grade would look as if they'd never been graded. So if you clear a posted grade and save, **A posted grade can't be removed.** appears under it and nothing is saved. To correct a grade, type the right one instead.
+An empty grade field means "not entered yet". If a posted grade could be emptied, a student who had a grade would look as if they'd never been graded. So if you clear a posted grade and save, **Can't be removed** appears under it and nothing is saved. To correct a grade, type the right one instead.
 
 ---
 
@@ -231,7 +250,7 @@ An empty grade field means "not entered yet". If a posted grade could be emptied
 
 - **Search:** type a name or student ID in **Search students** and press Enter. **No students match** with your search shows when nothing matches; press **Clear search** to see everyone again.
 - **Paging:** the bottom of the list shows, for example, **1 to 20 of 121**, with page links.
-- **Edit:** click a student. Change **Full name**, **Student ID** or **Course**, then press **Save changes**. **Student saved.** appears. **Cancel** goes back without saving. The student ID messages are the same as on registration, including **This student ID is already used.**
+- **Edit:** click a student. Change **Full name**, **Student ID** or **Course**, then press **Save changes**. **Student saved.** appears. **Cancel** goes back without saving. The name, student ID and course messages are the same as on registration (section 4), except that an empty name shows **Enter the full name.**
 
 Only administrators can change a student's ID or course.
 
@@ -248,11 +267,13 @@ To add a teacher:
 
 The employee ID must be a capital T, a dash and four digits, such as `T-1001`. Otherwise **Use the format T-1001.** appears. **This employee ID is already used.** means another account has it. Student IDs use a different format, so a teacher can't take a student's ID.
 
+The name and password follow the same rules as on registration (section 4): a name of 2 to 100 characters, made of letters, spaces, hyphens, apostrophes and periods, and a password of 8 to 72 characters, typed twice. An empty name shows **Enter the full name.**, and an empty employee ID shows **Enter the employee ID.**
+
 ### Subjects
 
 **Subjects** lists every subject in the school, with its teacher, number of **Students** and how many are **Graded**.
 
-- **Search:** type part of a code, title or teacher's name in **Search subjects** and press Enter. **Clear search** shows everything again.
+- **Search:** type part of a code, title or teacher's name in **Search subjects** and press Enter. Searches longer than 100 characters are cut to 100. **Clear search** shows everything again.
 - **Paging:** 20 subjects to a page, with page links at the bottom.
 - **Class list:** click a subject to see its teacher, join code and every student with their grade. This page is read only: administrators can see grades but can't enter or change them. Grades belong to the teacher of the subject.
 
@@ -275,7 +296,25 @@ Full-page messages always have a button with the next step.
 | **Some of these students are not in this subject. Reload the page and try again.** | The saved grades didn't match this subject's class list. | Reload the class list and enter the grades again. |
 | The browser can't open `localhost:8088` at all | The containers aren't running, or Docker Desktop is closed. | Open Docker Desktop and run `docker compose up -d`. |
 
-The form messages for each page are in sections 3 to 6.
+### Form messages
+
+A form message appears under the field to fix. Nothing is saved until every field is right, and what you typed stays, except passwords. The browser doesn't check the forms; the server checks every one.
+
+| Field | Message | What to do |
+|---|---|---|
+| Any required field | **Enter your full name.**, **Enter the full name.**, **Enter your student ID.**, **Enter the employee ID.**, **Choose a course.**, **Enter a password.**, **Enter the subject code.**, **Enter the subject title.**, **Enter the join code.**, **Enter your ID number.**, **Enter your password.** | Fill in the field. |
+| Full name | **Use at least 2 characters.** / **Use 100 characters or fewer.** | Use a name of 2 to 100 characters. |
+| Full name | **Use letters, spaces, hyphens, apostrophes and periods only.** | Remove digits and symbols, and start with a letter. |
+| Student ID | **Use the format 2026-01458.** / **This student ID is already used.** | Four digits, a dash, five digits, not used by anyone else. |
+| Employee ID | **Use the format T-1001.** / **This employee ID is already used.** | T, a dash, four digits, not used by anyone else. |
+| Password | **Use at least 8 characters.** / **Use 72 characters or fewer.** / **The passwords don't match.** | 8 to 72 characters, the same in both boxes. |
+| Subject code | **Use letters, a space and a number, for example IT 221.** / **A subject code has up to 20 characters.** | Letters, a space, a number. Small letters are fine: `it221` is saved as `IT 221`. |
+| Subject title | **Use at least 3 characters.** / **A subject title has up to 150 characters.** | A title of 3 to 150 characters. |
+| Join code | **A join code has 6 characters.** / **No subject has this join code.** / **You already joined this subject.** | Check the code with your teacher. |
+| Grade | **1.00 to 5.00** | A grade from 1.00 to 5.00, with up to two decimals. |
+| Grade | **Can't be removed** | A posted grade can be changed but not emptied. Type the correct grade. |
+
+Each role's section (3 to 6) explains these messages in context.
 
 ---
 
