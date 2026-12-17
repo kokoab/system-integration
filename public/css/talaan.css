@@ -311,6 +311,8 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
 
 @media (min-width: 992px) {
     .sidebar {
+        /* Bootstrap's offcanvas-lg sets a transparent background with !important at this width. */
+        background-color: var(--cover) !important;
         position: fixed;
         inset: 0 auto 0 0;
         width: var(--sidebar-width);
@@ -356,11 +358,12 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
 
 .sidebar-person {
     margin-top: auto;
-    padding: 1rem 0.75rem 0 0.75rem;
+    padding: 1rem 0.5rem 0 0.5rem;
     border-top: 1px solid rgba(255, 255, 255, 0.2);
     margin-right: 0.75rem;
 }
 
+.sidebar-person .person-name { font-size: 0.9375rem; }
 .sidebar-person .person-detail { color: rgba(255, 255, 255, 0.8); }
 .sidebar-person .avatar { background: #fff; }
 
@@ -411,6 +414,16 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
 .page-header-title { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; min-width: 0; }
 .page-header-title .page-title { overflow-wrap: anywhere; }
 .page-count { color: var(--soft-ink); font-size: 0.9375rem; }
+
+/* A header whose main action must stay in view, such as Save grades. */
+.page-header-sticky {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    margin-inline: -0.5rem;
+    padding: 0.75rem 0.5rem;
+    background: var(--desk);
+}
 
 .back-link {
     display: inline-flex;

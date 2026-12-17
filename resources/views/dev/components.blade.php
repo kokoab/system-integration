@@ -5,7 +5,8 @@
 <x-layouts.document title="Components">
     <header class="topbar"><x-brand /><span>Component gallery</span></header>
     <main class="app-content">
-        <x-page-header title="Components" count="23 parts" back-href="#" back-label="Back">
+        <x-page-header title="Components" count="23 parts" back-href="#" back-label="Back" sticky>
+            <x-slot:meta><x-tag>Join code <span class="join-code">K7P2QX</span></x-tag></x-slot:meta>
             <x-slot:actions>
                 <x-button variant="secondary" icon="search" type="button">Secondary</x-button>
                 <x-button icon="plus" type="button">Primary</x-button>
