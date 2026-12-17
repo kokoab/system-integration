@@ -16,6 +16,8 @@ final class SearchTerm
     }
 
     // A LIKE pattern for "contains". % and _ typed by someone mean themselves, not "anything".
+    // MySQL treats the backslash as the LIKE escape by default; checked live on the demo data.
+    // (The tests run on SQLite, which doesn't, so they check the pattern itself.)
     public static function contains(string $term): string
     {
         return '%'.addcslashes($term, '%_\\').'%';

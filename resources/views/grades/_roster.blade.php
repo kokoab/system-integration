@@ -22,8 +22,7 @@
         <tr data-search="{{ mb_strtolower($user->name.' '.$user->id_number) }}">
             <td>
                 {{-- On a phone the ID sits under the name and the ID and Course columns are hidden. --}}
-                <x-person :name="$user->name" :detail="$user->id_number" class="d-md-none" />
-                <x-person :name="$user->name" class="d-none d-md-flex" />
+                <x-person :name="$user->name" :phone-detail="$user->id_number" />
             </td>
             @if ($editable)
                 <td class="grade-column">

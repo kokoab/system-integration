@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Foundation;
 
+use App\Models\Course;
 use App\Support\SearchTerm;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -72,6 +73,21 @@ class SharedComponentsTest extends TestCase
         $this->blade('<x-row-link href="/admin/students/1/edit">Lia Mercado</x-row-link>')
             ->assertSee('class="row-link stretched-link"', false)
             ->assertSee('Lia Mercado');
+    }
+
+    public function test_a_phone_detail_shows_only_on_small_screens(): void
+    {
+        $this->blade('<x-person name="Lia Mercado" phone-detail="2026-01458" />')
+            ->assertSee('class="person-detail d-md-none"', false)
+            ->assertSee('2026-01458');
+    }
+
+    public function test_course_options_list_every_course_by_name(): void
+    {
+        $this->assertSame(
+            ['Bachelor of Elementary Education', 'Bachelor of Secondary Education', 'BS Information Technology', 'BS Tourism Management'],
+            array_values(Course::options()),
+        );
     }
 
     public function test_paging_keeps_the_search_term(): void
