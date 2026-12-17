@@ -11,7 +11,7 @@ class SignInRequest extends FormRequest
     {
         return [
             'id_number' => ['required', 'string', 'max:20'],
-            'password' => ['required', 'string'],
+            'password' => ['required', 'string', 'max:72'],
         ];
     }
 
@@ -21,6 +21,7 @@ class SignInRequest extends FormRequest
         return [
             'id_number.required' => 'Enter your ID number.',
             'password.required' => 'Enter your password.',
+            'password.max' => 'Use 72 characters or fewer.',
         ];
     }
 

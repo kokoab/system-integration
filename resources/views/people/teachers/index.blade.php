@@ -41,10 +41,10 @@
     <x-dialog id="add-teacher" title="Add teacher" icon="user-plus" wide :open="$errors->any()">
         <form method="POST" action="{{ route('admin.teachers.store') }}" id="add-teacher-form" novalidate>
             @csrf
-            <x-field label="Employee ID" name="id_number" id="teacher-id-number" help="T, then 4 digits, for example T-1001" required />
-            <x-field label="Full name" name="name" id="teacher-name" required />
-            <x-field label="Password" name="password" id="teacher-password" type="password" autocomplete="new-password" help="At least 8 characters" required />
-            <x-field label="Confirm password" name="password_confirmation" id="teacher-password-confirmation" type="password" autocomplete="new-password" required />
+            <x-field label="Employee ID" name="id_number" id="teacher-id-number" help="T, then 4 digits, for example T-1001" maxlength="6" required />
+            <x-field label="Full name" name="name" id="teacher-name" maxlength="100" required />
+            <x-field label="Password" name="password" id="teacher-password" type="password" autocomplete="new-password" help="At least 8 characters" maxlength="72" required />
+            <x-field label="Confirm password" name="password_confirmation" id="teacher-password-confirmation" type="password" autocomplete="new-password" maxlength="72" required />
         </form>
         <x-slot:footer>
             <x-button variant="secondary" type="button" data-bs-dismiss="modal">Cancel</x-button>

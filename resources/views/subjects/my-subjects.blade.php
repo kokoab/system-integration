@@ -36,7 +36,7 @@
     <x-dialog id="join-dialog" title="Join a subject" icon="plus" :open="$joinDialogOpen">
         <form method="POST" action="{{ route('my-subjects.store') }}" id="join-form" novalidate>
             @csrf
-            <x-field label="Join code" name="join_code" autocomplete="off" class="text-uppercase" />
+            <x-field label="Join code" name="join_code" autocomplete="off" class="text-uppercase" maxlength="6" />
         </form>
         <x-slot:footer>
             <x-button variant="secondary" type="button" data-bs-dismiss="modal">Cancel</x-button>

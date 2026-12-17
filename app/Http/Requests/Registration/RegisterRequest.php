@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Registration;
 
+use App\Http\Requests\PersonName;
 use Illuminate\Foundation\Http\FormRequest;
 
 class RegisterRequest extends FormRequest
@@ -10,7 +11,7 @@ class RegisterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:100'],
+            'name' => PersonName::rules(),
             'id_number' => StudentFields::idNumber(),
             'course_id' => StudentFields::course(),
             'password' => NewPassword::rules(),
@@ -21,10 +22,14 @@ class RegisterRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Enter your full name.',
-            'name.max' => 'Use 100 characters or fewer.',
+            ...PersonName::messages('Enter your full name.'),
             ...StudentFields::messages('Enter your student ID.'),
             ...NewPassword::messages('Enter a password.'),
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['name' => PersonName::tidy($this->input('name'))]);
     }
 }

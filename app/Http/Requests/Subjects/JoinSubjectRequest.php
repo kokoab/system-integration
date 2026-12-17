@@ -21,7 +21,7 @@ class JoinSubjectRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'join_code' => ['required', 'string', 'size:'.config('sis.join_code.length')],
+            'join_code' => ['required', 'string', 'size:'.config('sis.join_code.length'), 'regex:/^['.config('sis.join_code.alphabet').']+$/'],
         ];
     }
 
@@ -32,6 +32,7 @@ class JoinSubjectRequest extends FormRequest
             'join_code.required' => 'Enter the join code.',
             'join_code.string' => 'Enter the join code.',
             'join_code.size' => 'A join code has '.config('sis.join_code.length').' characters.',
+            'join_code.regex' => 'No subject has this join code.',
         ];
     }
 }

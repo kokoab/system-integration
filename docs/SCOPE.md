@@ -66,6 +66,23 @@ Like a class code in Google Classroom. A teacher creates a subject and gets a si
 - One semester only.
 - The demo uses invented people only.
 
+## Validation
+
+The server checks every form; the browser's own checks are off so the server's messages show. Fields also stop typing at their limit. Every limit matches its database column.
+
+| Field | Rule | Message |
+|---|---|---|
+| Full name | 2 to 100 characters; letters (any language), spaces, hyphens, apostrophes and periods, starting with a letter; extra spaces removed | "Enter your full name.", "Use at least 2 characters.", "Use 100 characters or fewer.", "Use letters, spaces, hyphens, apostrophes and periods only." |
+| Student ID | Four digits, a dash, five digits; not already used | "Use the format 2026-01458.", "This student ID is already used." |
+| Employee ID | T, a dash, four digits; not already used | "Use the format T-1001.", "This employee ID is already used." |
+| Course | One of the four courses | "Choose a course." |
+| Password | 8 to 72 characters (bcrypt reads only 72 bytes), typed twice | "Use at least 8 characters.", "Use 72 characters or fewer.", "The passwords don't match." |
+| Subject code | Letters, a space and a number, up to 20 characters; saved in capitals ("it221" becomes "IT 221") | "Use letters, a space and a number, for example IT 221." |
+| Subject title | 3 to 150 characters | "Use at least 3 characters.", "A subject title has up to 150 characters." |
+| Join code | Six characters from the join-code alphabet; trimmed and upper-cased | "A join code has 6 characters.", "No subject has this join code." |
+| Grade | Empty, or 1.00 to 5.00 with up to two decimals; a posted grade can't be cleared | "1.00 to 5.00", "Can't be removed" |
+| Search | Text only, cut to 100 characters | (no message) |
+
 ## Out of scope
 
 Mobile app, iPad and phone layouts beyond a working small-screen menu, announcements, dashboards and charts, teacher and administrator profile pages, changing or resetting passwords, deleting subjects, filters and sorting, email, payments, schedules, file uploads, more than one semester, deployment online.

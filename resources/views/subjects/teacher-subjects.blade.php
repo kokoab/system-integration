@@ -36,8 +36,8 @@
     <x-dialog id="create-subject-dialog" title="Create subject" icon="plus" :open="$errors->any()">
         <form method="POST" action="{{ route('subjects.store') }}" id="create-subject-form" novalidate>
             @csrf
-            <x-field label="Code" name="code" id="subject-code" autocomplete="off" />
-            <x-field label="Title" name="title" id="subject-title" autocomplete="off" />
+            <x-field label="Code" name="code" id="subject-code" autocomplete="off" maxlength="20" help="For example, IT 221" />
+            <x-field label="Title" name="title" id="subject-title" autocomplete="off" maxlength="150" />
         </form>
         <x-slot:footer>
             <x-button variant="secondary" type="button" data-bs-dismiss="modal">Cancel</x-button>

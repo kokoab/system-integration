@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\People;
 
+use App\Http\Requests\PersonName;
 use App\Http\Requests\Registration\StudentFields;
 use App\Models\Student;
 use Illuminate\Foundation\Http\FormRequest;
@@ -15,7 +16,7 @@ class UpdateStudentRequest extends FormRequest
         $student = $this->route('student');
 
         return [
-            'name' => ['required', 'string', 'max:100'],
+            'name' => PersonName::rules(),
             'id_number' => StudentFields::idNumber($student->user_id),
             'course_id' => StudentFields::course(),
         ];
@@ -25,9 +26,13 @@ class UpdateStudentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'name.required' => 'Enter the full name.',
-            'name.max' => 'Use 100 characters or fewer.',
+            ...PersonName::messages('Enter the full name.'),
             ...StudentFields::messages('Enter the student ID.'),
         ];
+    }
+
+    protected function prepareForValidation(): void
+    {
+        $this->merge(['name' => PersonName::tidy($this->input('name'))]);
     }
 }

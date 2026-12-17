@@ -15,7 +15,7 @@
         <form method="POST" action="{{ route('profile.update') }}" novalidate>
             @csrf
             @method('PUT')
-            <x-field label="Full name" name="name" :value="$user->name" autocomplete="name" required />
+            <x-field label="Full name" name="name" :value="$user->name" autocomplete="name" maxlength="100" required />
             <x-button>Save changes</x-button>
         </form>
     </div>

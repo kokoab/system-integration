@@ -11,7 +11,7 @@
         <label for="{{ $name }}" class="form-label">{{ $label }}</label>
         <div class="search-field">
             <x-icon name="search" />
-            <input type="search" id="{{ $name }}" placeholder="{{ $placeholder }}" class="form-control" autocomplete="off">
+            <input type="search" id="{{ $name }}" placeholder="{{ $placeholder }}" class="form-control" autocomplete="off" maxlength="100">
         </div>
     </div>
 @else
@@ -24,7 +24,7 @@
         <div class="search-field">
             <x-icon name="search" />
             <input type="search" name="{{ $name }}" id="{{ $name }}" value="{{ is_string($term) ? $term : '' }}"
-                placeholder="{{ $placeholder }}" class="form-control">
+                placeholder="{{ $placeholder }}" class="form-control" maxlength="{{ \App\Support\SearchTerm::MAX }}">
         </div>
         <button type="submit" class="visually-hidden">Search</button>
     </form>

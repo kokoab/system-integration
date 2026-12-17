@@ -8,12 +8,14 @@ use Illuminate\Http\Request;
 // The search typed above a list, read the same way on every page.
 final class SearchTerm
 {
-    // A crafted URL such as ?search[]=x counts as no search.
+    public const MAX = 100;
+
+    // A crafted URL such as ?search[]=x counts as no search; a very long one is cut to 100 characters.
     public static function from(Request $request, string $key = 'search'): string
     {
         $term = $request->query($key);
 
-        return is_string($term) ? trim($term) : '';
+        return is_string($term) ? mb_substr(trim($term), 0, self::MAX) : '';
     }
 
     // A LIKE pattern for "contains". % and _ typed by someone mean themselves, not "anything".
