@@ -81,7 +81,7 @@ docker compose exec app vendor/bin/phpstan analyse --memory-limit=1G
 
 ## Permissions
 
-Each role holds named permissions, created by the seeders in `database/seeders/*PermissionSeeder.php` and checked on every route with `permission:` middleware (spatie/laravel-permission). Teachers also pass an ownership check (`app/Policies/SubjectPolicy.php`), so they work only in their own subjects. Administrators can't enter grades.
+Each role holds named permissions, created by the seeders in `database/seeders/*PermissionSeeder.php` and checked with `permission:` middleware on every signed-in page except the home redirect and sign-out (spatie/laravel-permission). A test fails if a new route has no such check. Teachers also pass an ownership check (`app/Policies/SubjectPolicy.php`), so they work only in their own subjects. Administrators can't enter grades.
 
 | Role | Permissions |
 |---|---|

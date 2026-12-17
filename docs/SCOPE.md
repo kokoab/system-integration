@@ -61,7 +61,7 @@ Like a class code in Google Classroom. A teacher creates a subject and gets a si
 - Teachers can change a posted grade in their own subjects. All edits in a subject are saved together, and changed posted grades are confirmed once, in one list (confirmed 7 Dec 2026).
 - A posted grade can be changed but not cleared. An empty grade field means the grade hasn't been entered.
 - Students can't change their own course or student ID. Administrators can.
-- Every request is checked on the server: the role's permission first, then ownership (a teacher's own subject, a student's own record).
+- Every signed-in request is checked on the server: the role's permission, then ownership where a record belongs to someone (a teacher's own subject). Students' pages read only their own record, so they take no ID from the URL.
 - The administrator has no "allow everything" rule. Administrators can't enter grades.
 - One semester only.
 - The demo uses invented people only.
