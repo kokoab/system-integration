@@ -34,6 +34,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => route('home'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // Anything under /api is answered in JSON, including a missing route or a wrong method.
+        $exceptions->shouldRenderJsonWhen(fn (Request $request) => $request->is('api/*') || $request->expectsJson());
+
         // MySQL can't be reached (stopped, gone away, or refusing the login): show "Can't connect".
         // Every other database error stays a normal 500. Laravel's own detector decides.
         $exceptions->render(function (QueryException $exception, Request $request) {

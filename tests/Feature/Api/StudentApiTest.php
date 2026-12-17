@@ -38,6 +38,40 @@ class StudentApiTest extends TestCase
         $this->assertSame(1, PersonalAccessToken::count());
     }
 
+    public function test_the_token_from_sign_in_works_until_it_is_signed_out(): void
+    {
+        $this->student();
+        $phone = $this->postJson('/api/sign-in', ['id_number' => '2026-01458', 'password' => 'password'])->json('token');
+        $tablet = $this->postJson('/api/sign-in', ['id_number' => '2026-01458', 'password' => 'password'])->json('token');
+
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/profile', ['Authorization' => "Bearer {$phone}"])->assertOk()->assertJsonPath('data.id_number', '2026-01458');
+
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/sign-out', [], ['Authorization' => "Bearer {$phone}"])->assertNoContent();
+
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/profile', ['Authorization' => "Bearer {$phone}"])->assertUnauthorized();
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/profile', ['Authorization' => "Bearer {$tablet}"])->assertOk();
+    }
+
+    public function test_a_token_stops_working_after_seven_days(): void
+    {
+        $this->student();
+        $token = $this->postJson('/api/sign-in', ['id_number' => '2026-01458', 'password' => 'password'])->json('token');
+
+        $this->travel(7 * 24 * 60 - 1)->minutes();
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/profile', ['Authorization' => "Bearer {$token}"])->assertOk();
+
+        $this->travel(2)->minutes();
+        $this->app['auth']->forgetGuards();
+        $this->getJson('/api/profile', ['Authorization' => "Bearer {$token}"])
+            ->assertUnauthorized()
+            ->assertExactJson(['message' => 'Sign in again.']);
+    }
+
     public function test_a_wrong_password_and_an_unknown_id_get_the_same_message(): void
     {
         $this->student();
@@ -189,6 +223,12 @@ class StudentApiTest extends TestCase
         $this->post('/api/my-subjects', ['join_code' => 'ZZZZ22'], ['Authorization' => "Bearer {$token}"])
             ->assertStatus(422)
             ->assertJsonPath('errors.join_code.0', 'No subject has this join code.');
+    }
+
+    public function test_unknown_api_addresses_and_wrong_methods_answer_json(): void
+    {
+        $this->get('/api/not-a-route')->assertNotFound()->assertHeader('Content-Type', 'application/json');
+        $this->get('/api/sign-out')->assertMethodNotAllowed()->assertHeader('Content-Type', 'application/json');
     }
 
     public function test_api_routes_are_all_guarded(): void

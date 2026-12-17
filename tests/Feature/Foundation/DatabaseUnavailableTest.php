@@ -32,6 +32,25 @@ class DatabaseUnavailableTest extends TestCase
             ->assertSee('href="'.url('/subjects/2').'"', false);
     }
 
+    public function test_the_app_gets_cant_connect_as_json(): void
+    {
+        $this->routeThatThrows(2002, 'SQLSTATE[HY000] [2002] Connection refused');
+
+        $this->getJson('/test-database')
+            ->assertStatus(503)
+            ->assertHeader('Content-Type', 'application/json')
+            ->assertExactJson(['message' => "Can't connect. Check your connection."]);
+    }
+
+    public function test_other_database_errors_stay_a_normal_error_for_the_app(): void
+    {
+        $this->routeThatThrows(1064, 'SQLSTATE[42000]: Syntax error');
+
+        $this->getJson('/test-database')
+            ->assertStatus(500)
+            ->assertJsonMissing(['message' => "Can't connect. Check your connection."]);
+    }
+
     public function test_other_database_errors_stay_a_normal_error(): void
     {
         $this->routeThatThrows(1064, 'SQLSTATE[42000]: Syntax error');
