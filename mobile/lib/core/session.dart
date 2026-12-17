@@ -4,15 +4,27 @@ import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'api_client.dart';
 
-class Session {
+class Session extends ChangeNotifier {
   Session({ApiClient? api, FlutterSecureStorage? storage})
     : api = api ?? ApiClient(),
       storage = storage ?? const FlutterSecureStorage();
   final ApiClient api;
   final FlutterSecureStorage storage;
+  static const _recovery = MethodChannel('app.talaan.student/recovery');
   String? token;
   Map<String, dynamic>? student;
   bool revocationUnconfirmed = false;
+  bool storageCleanupFailed = false;
+  String? get recoveryMessage => storageCleanupFailed
+      ? 'Could not remove sign-in from this device. Clear the app storage before signing in again.'
+      : revocationUnconfirmed
+      ? 'Signed out on this device. Server sign-out could not be confirmed.'
+      : null;
+  void updateStudent(Map<String, dynamic> value) {
+    student = value;
+    notifyListeners();
+  }
+
   int _generation = 0;
   Future<void> _storageQueue = Future.value();
   Future<T> _store<T>(Future<T> Function() action) {
@@ -40,12 +52,30 @@ class Session {
   }
 
   Future<void> restore() async {
+    if (storageCleanupFailed) return;
     final generation = _generation;
     try {
+      final pending = await _recovery.invokeMethod<bool>('pending') ?? true;
+      if (generation != _generation) return;
+      if (pending) {
+        storageCleanupFailed = true;
+        notifyListeners();
+        return;
+      }
       final saved = await _store(() => storage.read(key: 'token'));
       if (generation == _generation) token = saved;
     } on PlatformException {
       if (generation == _generation) await clear();
+    } on MissingPluginException {
+      if (generation == _generation) {
+        storageCleanupFailed = true;
+        notifyListeners();
+      }
+    } catch (_) {
+      if (generation == _generation) {
+        storageCleanupFailed = true;
+        notifyListeners();
+      }
     }
   }
 
@@ -70,6 +100,7 @@ class Session {
   }
 
   Future<void> signIn(String id, String password) async {
+    if (storageCleanupFailed) throw ApiException(0, recoveryMessage!);
     final generation = _generation;
     final Map<String, dynamic> result;
     try {
@@ -92,35 +123,69 @@ class Session {
     revocationUnconfirmed = false;
     try {
       await _store(() => storage.write(key: 'token', value: issuedToken));
-    } on PlatformException {
+    } catch (_) {
       if (current == _generation) await clear();
       throw ApiException(0, "Can't save sign-in. Try again.");
     }
     if (current != _generation) throw ApiException(-1, 'Session changed.');
+    notifyListeners();
   }
 
   Future<void> clear() async {
     _generation++;
     token = null;
     student = null;
+    notifyListeners();
     await _store(() async {
+      bool marked = false;
+      try {
+        marked = await _recovery.invokeMethod<bool>('mark') ?? false;
+      } catch (_) {
+        marked = false;
+      }
+      bool deleted = false;
       try {
         await storage.delete(key: 'token');
-      } on PlatformException {
-        await storage.deleteAll();
+        deleted = true;
+      } catch (_) {
+        try {
+          await storage.deleteAll();
+          deleted = true;
+        } catch (_) {
+          deleted = false;
+        }
+      }
+      if (deleted && marked) {
+        try {
+          marked = !(await _recovery.invokeMethod<bool>('clear') ?? false);
+        } catch (_) {
+          marked = true;
+        }
+      }
+      if (!deleted || marked) {
+        storageCleanupFailed = true;
+        notifyListeners();
       }
     });
   }
 
   Future<void> signOut() async {
     final oldToken = token;
+    // Start revocation before cleanup; memory is cleared immediately either way.
+    final revocation = api
+        .request('POST', '/sign-out', token: oldToken)
+        .then<ApiException?>(
+          (_) => null,
+          onError: (Object error) => error is ApiException
+              ? error
+              : ApiException(0, connectionMessage),
+        );
     await clear();
-    try {
-      await api.request('POST', '/sign-out', token: oldToken);
-    } on ApiException catch (e) {
-      // Offline sign-out removes local access but cannot confirm server revocation.
-      revocationUnconfirmed = e.status != 401;
-      rethrow;
+    final failure = await revocation;
+    if (failure != null) {
+      revocationUnconfirmed = failure.status != 401;
+      notifyListeners();
+      throw failure;
     }
   }
 }

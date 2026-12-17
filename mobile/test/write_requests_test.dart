@@ -11,6 +11,27 @@ import 'package:student/features/subjects/subjects_screen.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  var recoveryPending = false;
+  setUp(() {
+    recoveryPending = false;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('app.talaan.student/recovery'),
+          (call) async {
+            if (call.method == 'mark') {
+              recoveryPending = true;
+              return true;
+            }
+            if (call.method == 'clear') {
+              recoveryPending = false;
+              return true;
+            }
+            return recoveryPending;
+          },
+        );
+  });
+
+  TestWidgetsFlutterBinding.ensureInitialized();
   setUp(
     () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(

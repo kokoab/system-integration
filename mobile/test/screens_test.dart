@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -11,6 +12,27 @@ import 'package:student/features/subjects/subjects_screen.dart';
 import 'package:student/features/profile/profile_screen.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  var recoveryPending = false;
+  setUp(() {
+    recoveryPending = false;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('app.talaan.student/recovery'),
+          (call) async {
+            if (call.method == 'mark') {
+              recoveryPending = true;
+              return true;
+            }
+            if (call.method == 'clear') {
+              recoveryPending = false;
+              return true;
+            }
+            return recoveryPending;
+          },
+        );
+  });
+
   Session session(http.Response Function(http.Request) reply) {
     final s = Session(
       api: ApiClient(client: MockClient((r) async => reply(r))),
@@ -366,5 +388,74 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+  testWidgets('registration link reports missing browser', (tester) async {
+    const channel = MethodChannel('app.talaan.student/links');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          channel,
+          (_) async => throw PlatformException(code: 'no_browser'),
+        );
+    addTearDown(
+      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, null),
+    );
+    final s = session((_) => http.Response('{}', 200));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SignInScreen(session: s, onSignedIn: () {}),
+      ),
+    );
+    await tester.tap(
+      find.text('New student? Create an account on the website'),
+    );
+    await tester.pump();
+    expect(
+      find.text('Could not open the website. Open a browser and try again.'),
+      findsOneWidget,
+    );
+  });
+  testWidgets('sign in fields stop at documented limits', (tester) async {
+    final s = session((_) => http.Response('{}', 200));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SignInScreen(session: s, onSignedIn: () {}),
+      ),
+    );
+    expect(
+      tester
+          .widget<TextField>(find.widgetWithText(TextField, 'ID number'))
+          .maxLength,
+      20,
+    );
+    expect(
+      tester
+          .widget<TextField>(find.widgetWithText(TextField, 'Password'))
+          .maxLength,
+      72,
+    );
+  });
+  testWidgets('subject and profile reuse card frame and join icon tile', (
+    tester,
+  ) async {
+    final s = session((_) => http.Response('{"data":[]}', 200));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SubjectsScreen(session: s, onUnauthorized: () {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(CardFrame), findsOneWidget);
+    expect(find.byType(IconTile), findsOneWidget);
+    await tester.tap(find.text('Join a subject'));
+    await tester.pumpAndSettle();
+    expect(find.byType(IconTile), findsNWidgets(2));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ProfileScreen(session: s, onSignedOut: () {}, onUpdated: () {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(CardFrame), findsOneWidget);
   });
 }

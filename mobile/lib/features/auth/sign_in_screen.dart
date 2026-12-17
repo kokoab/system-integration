@@ -25,10 +25,7 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.session.revocationUnconfirmed) {
-      message =
-          'Signed out on this device. Server sign-out could not be confirmed.';
-    }
+    message = widget.session.recoveryMessage;
   }
 
   @override
@@ -46,8 +43,10 @@ class _SignInScreenState extends State<SignInScreen> {
     });
     try {
       await widget.session.signIn(id.text.trim(), password.text);
-      password.clear();
-      if (mounted) widget.onSignedIn();
+      if (mounted) {
+        password.clear();
+        widget.onSignedIn();
+      }
     } on ApiException catch (e) {
       if (mounted) {
         setState(() {
@@ -58,6 +57,21 @@ class _SignInScreenState extends State<SignInScreen> {
       }
     } finally {
       if (mounted) setState(() => busy = false);
+    }
+  }
+
+  Future<void> openRegistration() async {
+    try {
+      await const MethodChannel(
+        'app.talaan.student/links',
+      ).invokeMethod<void>('register');
+    } on PlatformException {
+      if (mounted) {
+        showTalaanMessage(
+          context,
+          'Could not open the website. Open a browser and try again.',
+        );
+      }
     }
   }
 
@@ -110,7 +124,8 @@ class _SignInScreenState extends State<SignInScreen> {
                           ),
                         ),
                         const SizedBox(height: 20),
-                        if (message != null) ...[
+                        if ((message ?? widget.session.recoveryMessage) !=
+                            null) ...[
                           Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
@@ -121,7 +136,11 @@ class _SignInScreenState extends State<SignInScreen> {
                               children: [
                                 const Icon(LucideIcons.alertCircle, color: red),
                                 const SizedBox(width: 12),
-                                Expanded(child: Text(message!)),
+                                Expanded(
+                                  child: Text(
+                                    message ?? widget.session.recoveryMessage!,
+                                  ),
+                                ),
                               ],
                             ),
                           ),
@@ -129,12 +148,14 @@ class _SignInScreenState extends State<SignInScreen> {
                         ],
                         LabelledField(
                           label: 'ID number',
+                          maxLength: 20,
                           controller: id,
                           error: idError,
                         ),
                         const SizedBox(height: 16),
                         LabelledField(
                           label: 'Password',
+                          maxLength: 72,
                           controller: password,
                           error: passwordError,
                           obscure: hidden,
@@ -161,9 +182,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   ),
                   const SizedBox(height: 20),
                   TextButton(
-                    onPressed: () => const MethodChannel(
-                      'app.talaan.student/links',
-                    ).invokeMethod<void>('register'),
+                    onPressed: openRegistration,
                     child: const Text(
                       'New student? Create an account on the website',
                       textAlign: TextAlign.center,

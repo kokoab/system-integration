@@ -48,9 +48,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
         '/profile',
         body: {'name': value},
       );
-      widget.session.student = Map<String, dynamic>.from(
-        data['student'] as Map,
+      widget.session.updateStudent(
+        Map<String, dynamic>.from(data['student'] as Map),
       );
+      if (!mounted) return;
       name.text = widget.session.student!['name'].toString();
       widget.onUpdated();
       if (mounted) showTalaanMessage(context, data['message'].toString());
@@ -103,13 +104,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               style: TextStyle(fontSize: 28, fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 16),
-            Container(
+            CardFrame(
               padding: const EdgeInsets.all(20),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border.all(color: rule),
-                borderRadius: BorderRadius.circular(12),
-              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

@@ -8,6 +8,27 @@ import 'package:student/core/session.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  var recoveryPending = false;
+  setUp(() {
+    recoveryPending = false;
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('app.talaan.student/recovery'),
+          (call) async {
+            if (call.method == 'mark') {
+              recoveryPending = true;
+              return true;
+            }
+            if (call.method == 'clear') {
+              recoveryPending = false;
+              return true;
+            }
+            return recoveryPending;
+          },
+        );
+  });
+
+  TestWidgetsFlutterBinding.ensureInitialized();
   const channel = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
   final values = <String, String>{};
   setUp(() {
@@ -234,5 +255,67 @@ void main() {
     );
     await s.signIn('id', 'password');
     expect(values, {'token': 'secret'});
+  });
+  test(
+    'double storage deletion failure still attempts server revocation',
+    () async {
+      var calls = 0;
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+            if (call.method == 'delete' || call.method == 'deleteAll') {
+              throw PlatformException(code: 'bad_key');
+            }
+            return 'old';
+          });
+      final s =
+          Session(
+              api: ApiClient(
+                client: MockClient((_) async {
+                  calls++;
+                  return http.Response('', 204);
+                }),
+              ),
+            )
+            ..token = 'old'
+            ..student = {'name': 'Old'};
+      await s.signOut();
+      expect(calls, 1);
+      expect(s.token, isNull);
+      expect(s.student, isNull);
+      expect(s.storageCleanupFailed, isTrue);
+      await s.restore();
+      expect(s.token, isNull);
+    },
+  );
+  test('non JSON 401 clears state despite failed storage cleanup', () async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (call) async {
+          throw PlatformException(code: 'bad_key');
+        });
+    final s =
+        Session(
+            api: ApiClient(
+              client: MockClient((_) async => http.Response('<html>', 401)),
+            ),
+          )
+          ..token = 'old'
+          ..student = {'name': 'Old'};
+    await expectLater(
+      s.request('GET', '/profile'),
+      throwsA(isA<ApiException>().having((e) => e.status, 'status', 401)),
+    );
+    expect(s.token, isNull);
+    expect(s.student, isNull);
+    expect(s.storageCleanupFailed, isTrue);
+  });
+  test('startup storage and cleanup failures remain recoverable', () async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (_) async {
+          throw PlatformException(code: 'bad_key');
+        });
+    final s = Session();
+    await s.restore();
+    expect(s.token, isNull);
+    expect(s.storageCleanupFailed, isTrue);
   });
 }

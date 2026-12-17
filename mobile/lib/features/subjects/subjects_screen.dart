@@ -208,15 +208,7 @@ class _JoinSheetState extends State<JoinSheet> {
           const SizedBox(height: 16),
           Row(
             children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: tint,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: const Icon(LucideIcons.plus, color: blue),
-              ),
+              const IconTile(LucideIcons.plus),
               const SizedBox(width: 16),
               const Text(
                 'Join a subject',
@@ -255,6 +247,111 @@ class _JoinSheetState extends State<JoinSheet> {
           ),
         ],
       ),
+    ),
+  );
+}
+
+class SubjectCard extends StatelessWidget {
+  const SubjectCard(this.subject, {super.key});
+  final Map<String, dynamic> subject;
+  @override
+  Widget build(BuildContext context) => CardFrame(
+    margin: const EdgeInsets.only(bottom: 8),
+    child: IntrinsicHeight(
+      child: Row(
+        children: [
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(
+                    '${subject['title']}',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    '${subject['code']}, ${subject['teacher']}',
+                    style: const TextStyle(color: softInk, fontSize: 14),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          Container(width: 2, color: red.withValues(alpha: .4)),
+          SizedBox(
+            width: 76,
+            child: Center(
+              child: Text(
+                subject['grade']?.toString() ?? 'Not yet',
+                style: TextStyle(
+                  color: subject['grade'] == null ? softInk : blue,
+                  fontSize: subject['grade'] == null ? 14 : 18,
+                  fontWeight: subject['grade'] == null
+                      ? FontWeight.w400
+                      : FontWeight.w600,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+class SubjectSkeleton extends StatelessWidget {
+  const SubjectSkeleton({super.key});
+  @override
+  Widget build(BuildContext context) => CardFrame(
+    height: 72,
+    margin: const EdgeInsets.only(bottom: 8),
+    padding: const EdgeInsets.symmetric(horizontal: 16),
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              FractionallySizedBox(
+                widthFactor: .8,
+                child: Container(
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: rule,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              FractionallySizedBox(
+                widthFactor: .5,
+                child: Container(
+                  height: 12,
+                  decoration: BoxDecoration(
+                    color: rule,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        Container(
+          width: 44,
+          height: 20,
+          decoration: BoxDecoration(
+            color: rule,
+            borderRadius: BorderRadius.circular(6),
+          ),
+        ),
+      ],
     ),
   );
 }

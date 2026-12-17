@@ -11,20 +11,45 @@ import 'package:lucide_icons/lucide_icons.dart';
 void main() => runApp(const TalaanApp());
 
 class TalaanApp extends StatefulWidget {
-  const TalaanApp({super.key});
+  const TalaanApp({super.key, this.session});
+  final Session? session;
   @override
   State<TalaanApp> createState() => _TalaanAppState();
 }
 
 class _TalaanAppState extends State<TalaanApp> {
-  final session = Session();
+  late final Session session;
+  int navigationGeneration = 0;
+  bool wasSignedIn = false;
   bool loading = true;
   String? error;
   int page = 0;
   @override
   void initState() {
     super.initState();
+    session = widget.session ?? Session();
+    wasSignedIn = session.token != null;
+    session.addListener(sessionChanged);
     restore();
+  }
+
+  void sessionChanged() {
+    if (!mounted) return;
+    final signedIn = session.token != null;
+    setState(() {
+      if (wasSignedIn && !signedIn) {
+        navigationGeneration++;
+        page = 0;
+        error = null;
+      }
+      wasSignedIn = signedIn;
+    });
+  }
+
+  @override
+  void dispose() {
+    session.removeListener(sessionChanged);
+    super.dispose();
   }
 
   Future<void> restore() async {
@@ -32,7 +57,8 @@ class _TalaanAppState extends State<TalaanApp> {
     if (session.token != null) {
       try {
         final data = await session.request('GET', '/profile');
-        session.student = Map<String, dynamic>.from(data['data'] as Map);
+        if (!mounted) return;
+        session.updateStudent(Map<String, dynamic>.from(data['data'] as Map));
       } on ApiException catch (e) {
         if (e.status != 401) error = e.message;
       }
@@ -41,6 +67,7 @@ class _TalaanAppState extends State<TalaanApp> {
   }
 
   void signedOut() {
+    if (!mounted) return;
     setState(() {
       page = 0;
       error = null;
@@ -49,6 +76,7 @@ class _TalaanAppState extends State<TalaanApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp(
+    key: ValueKey(navigationGeneration),
     title: 'Talaan',
     debugShowCheckedModeBanner: false,
     theme: appTheme,

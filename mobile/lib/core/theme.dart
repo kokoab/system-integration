@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+const fieldEdge = Color(0xff7a859e);
 const blue = Color(0xff2340b8),
     desk = Color(0xfff5f7fc),
     ink = Color(0xff1b2136),

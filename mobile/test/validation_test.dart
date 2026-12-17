@@ -12,6 +12,10 @@ void main() {
       'Use letters, spaces, hyphens, apostrophes and periods only.',
     );
     expect(validateName('Éva Santos'), isNull);
+    expect(validateName('Jose\u0301 Santos'), isNull);
+    expect(validateName('लिया'), isNull);
+    expect(validateName('Ñuñez'), isNull);
+    expect(validateName('Zoë'), isNull);
   });
   test('join codes are trimmed and uppercased and require six characters', () {
     expect(normalizeJoinCode(' ab12cd '), 'AB12CD');

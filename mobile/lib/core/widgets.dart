@@ -22,7 +22,7 @@ class TalaanButton extends StatelessWidget {
       style: OutlinedButton.styleFrom(
         backgroundColor: secondary ? Colors.white : blue,
         foregroundColor: secondary ? ink : Colors.white,
-        side: BorderSide(color: secondary ? const Color(0xff7a859e) : blue),
+        side: BorderSide(color: secondary ? fieldEdge : blue),
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.horizontal(
             left: Radius.circular(8),
@@ -110,9 +110,7 @@ class LabelledField extends StatelessWidget {
           border: OutlineInputBorder(borderRadius: BorderRadius.circular(8)),
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
-            borderSide: BorderSide(
-              color: error == null ? const Color(0xff7a859e) : red,
-            ),
+            borderSide: BorderSide(color: error == null ? fieldEdge : red),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8),
@@ -156,62 +154,45 @@ class PlaywriteName extends StatelessWidget {
   );
 }
 
-class SubjectCard extends StatelessWidget {
-  const SubjectCard(this.subject, {super.key});
-  final Map<String, dynamic> subject;
+class CardFrame extends StatelessWidget {
+  const CardFrame({
+    super.key,
+    required this.child,
+    this.padding,
+    this.margin,
+    this.width,
+    this.height,
+  });
+  final Widget child;
+  final EdgeInsetsGeometry? padding, margin;
+  final double? width, height;
   @override
   Widget build(BuildContext context) => Container(
-    margin: const EdgeInsets.only(bottom: 8),
+    width: width,
+    height: height,
+    padding: padding,
+    margin: margin,
     decoration: BoxDecoration(
       color: Colors.white,
       border: Border.all(color: rule),
       borderRadius: BorderRadius.circular(12),
     ),
-    child: IntrinsicHeight(
-      child: Row(
-        children: [
-          Expanded(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    '${subject['title']}',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${subject['code']}, ${subject['teacher']}',
-                    style: const TextStyle(color: softInk, fontSize: 14),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          Container(width: 2, color: red.withValues(alpha: .4)),
-          SizedBox(
-            width: 76,
-            child: Center(
-              child: Text(
-                subject['grade']?.toString() ?? 'Not yet',
-                style: TextStyle(
-                  color: subject['grade'] == null ? softInk : blue,
-                  fontSize: subject['grade'] == null ? 14 : 18,
-                  fontWeight: subject['grade'] == null
-                      ? FontWeight.w400
-                      : FontWeight.w600,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
+    child: child,
+  );
+}
+
+class IconTile extends StatelessWidget {
+  const IconTile(this.icon, {super.key});
+  final IconData icon;
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 48,
+    height: 48,
+    decoration: BoxDecoration(
+      color: tint,
+      borderRadius: BorderRadius.circular(8),
     ),
+    child: Icon(icon, color: blue),
   );
 }
 
@@ -229,25 +210,12 @@ class StateCard extends StatelessWidget {
   final String message, action;
   final VoidCallback onPressed;
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => CardFrame(
     width: double.infinity,
     padding: const EdgeInsets.all(32),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      border: Border.all(color: rule),
-      borderRadius: BorderRadius.circular(12),
-    ),
     child: Column(
       children: [
-        Container(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            color: tint,
-            borderRadius: BorderRadius.circular(8),
-          ),
-          child: Icon(icon, color: blue),
-        ),
+        IconTile(icon),
         const SizedBox(height: 16),
         Text(
           message,
@@ -315,60 +283,4 @@ class _MarkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class SubjectSkeleton extends StatelessWidget {
-  const SubjectSkeleton({super.key});
-  @override
-  Widget build(BuildContext context) => Container(
-    height: 72,
-    margin: const EdgeInsets.only(bottom: 8),
-    padding: const EdgeInsets.symmetric(horizontal: 16),
-    decoration: BoxDecoration(
-      color: Colors.white,
-      border: Border.all(color: rule),
-      borderRadius: BorderRadius.circular(12),
-    ),
-    child: Row(
-      children: [
-        Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              FractionallySizedBox(
-                widthFactor: .8,
-                child: Container(
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: rule,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              FractionallySizedBox(
-                widthFactor: .5,
-                child: Container(
-                  height: 12,
-                  decoration: BoxDecoration(
-                    color: rule,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-        Container(
-          width: 44,
-          height: 20,
-          decoration: BoxDecoration(
-            color: rule,
-            borderRadius: BorderRadius.circular(6),
-          ),
-        ),
-      ],
-    ),
-  );
 }
