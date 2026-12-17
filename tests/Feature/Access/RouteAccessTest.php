@@ -149,7 +149,7 @@ class RouteAccessTest extends TestCase
 
     public function test_every_route_is_guarded(): void
     {
-        $open = ['sign-in', 'sign-in.store', 'register', 'register.store', 'dev.components'];
+        $open = ['sign-in', 'sign-in.store', 'register', 'register.store', 'dev.components', 'api.sign-in'];
 
         foreach (Route::getRoutes() as $route) {
             /** @var RouteDefinition $route */
@@ -158,9 +158,13 @@ class RouteAccessTest extends TestCase
             }
 
             $middleware = $route->gatherMiddleware();
-            $this->assertContains('auth', $middleware, "{$route->uri()} must require sign-in.");
+            // The website signs in with a session (auth), the student app with a token (auth:sanctum).
+            $this->assertTrue(
+                in_array('auth', $middleware, true) || in_array('auth:sanctum', $middleware, true),
+                "{$route->uri()} must require sign-in.",
+            );
 
-            if (in_array($route->getName(), ['home', 'sign-out'], true)) {
+            if (in_array($route->getName(), ['home', 'sign-out', 'api.sign-out'], true)) {
                 continue;
             }
 
