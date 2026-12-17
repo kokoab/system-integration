@@ -4,7 +4,7 @@ A small three-tier system for students, teachers and administrators, built for t
 
 | Tier | What runs it |
 |---|---|
-| User interface | Web browser, pages from Laravel Blade styled with Bootstrap |
+| User interface | Web browser, pages from Laravel Blade styled with Bootstrap; a Flutter app for students on Android |
 | Application server | Laravel (PHP 8.4) behind nginx |
 | Database server | MySQL 8.4 |
 
@@ -39,6 +39,60 @@ To start again with fresh demo data, run `docker compose exec app php artisan mi
 MySQL reads `DB_PASSWORD` only on its first start. To change it later, run `docker compose down -v` (this deletes the data) and start again. If the password in `.env` doesn't match, any page that reads data (including pressing **Sign in**) shows "Can't connect. Check your connection.", the same page as when MySQL is stopped; the real error is in `storage/logs/laravel.log`.
 
 If port 8088 is taken, set `APP_PORT` and `APP_URL` in `.env` and start again.
+
+## Student app (Android)
+
+Students can also use a phone app: sign in, see their subjects and grades, join a subject with a code and edit their name. It talks to the same Laravel server through a small JSON API (`/api`, signed in with a Laravel Sanctum token). Teachers, administrators and registration stay on the website.
+
+Docker runs the server only. The app is built with Flutter and runs in the Android emulator on the same laptop, outside Docker. The emulator reaches the laptop at `10.0.2.2`, so the server stays on `127.0.0.1` and nothing is opened to the network.
+
+### One-time setup on macOS
+
+1. Install [Flutter](https://docs.flutter.dev/get-started/install/macos) and [Homebrew](https://brew.sh).
+2. Install Java 17 and the Android command-line tools:
+
+   ```sh
+   brew install openjdk@17
+   brew install --cask android-commandlinetools
+   ```
+
+3. Download the Android SDK, the emulator and one system image (about 5 GB), and create the emulator `Talaan_Pixel`:
+
+   ```sh
+   export JAVA_HOME=/opt/homebrew/opt/openjdk@17
+   export ANDROID_SDK_ROOT="$HOME/Library/Android/sdk"
+   SDKMANAGER=/opt/homebrew/share/android-commandlinetools/cmdline-tools/latest/bin/sdkmanager
+   yes | "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" --licenses
+   "$SDKMANAGER" --sdk_root="$ANDROID_SDK_ROOT" "cmdline-tools;latest" "platform-tools" "emulator" \
+     "platforms;android-36" "platforms;android-35" "build-tools;35.0.0" "system-images;android-35;google_apis;arm64-v8a"
+   "$ANDROID_SDK_ROOT/cmdline-tools/latest/bin/avdmanager" create avd -n Talaan_Pixel \
+     -k "system-images;android-35;google_apis;arm64-v8a" -d pixel_8
+   flutter config --android-sdk "$ANDROID_SDK_ROOT" --jdk-dir "$JAVA_HOME"
+   yes | flutter doctor --android-licenses
+   ```
+
+   On an Intel Mac, use `x86_64` instead of `arm64-v8a`.
+
+### Run it
+
+1. Start the server as above (`docker compose up -d`).
+2. Start the emulator and wait for the home screen:
+
+   ```sh
+   "$HOME/Library/Android/sdk/emulator/emulator" -avd Talaan_Pixel &
+   ```
+
+3. Run the app:
+
+   ```sh
+   cd mobile
+   flutter pub get
+   flutter run
+   ```
+
+The app calls `http://10.0.2.2:8088/api`. If you changed `APP_PORT`, run `flutter run --dart-define=API_URL=http://10.0.2.2:<port>/api`. Sign in as the demo student `2026-01458` with `demo-password`.
+
+App checks: `cd mobile && flutter analyze && flutter test`.
 
 ## Demo accounts
 
@@ -76,6 +130,8 @@ docker compose exec app vendor/bin/phpstan analyse --memory-limit=1G
 | `database/seeders/` | Roles, one permission seeder per feature, courses, the administrator, demo data |
 | `resources/views/components/` | Shared Blade components: layouts, sidebar, buttons, fields, tables, dialogs |
 | `public/css/talaan.css` | The one stylesheet on top of Bootstrap |
+| `routes/api.php`, `app/Http/Controllers/Api/` | The student app's JSON API (Sanctum tokens) |
+| `mobile/` | The student app (Flutter, Android) |
 | `docker/`, `docker-compose.yml` | nginx, PHP and MySQL containers |
 | `docs/` | Scope, design rules, plan, manual and answers |
 
