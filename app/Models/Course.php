@@ -11,9 +11,9 @@ class Course extends Model
 
     protected $fillable = ['code', 'name'];
 
-    /** @return array<int, string> course id => name, for a select */
+    /** @return array<int, string> course id => name, for a select, in the fixed list's order */
     public static function options(): array
     {
-        return self::query()->orderBy('name')->pluck('name', 'id')->all();
+        return self::query()->orderBy('id')->pluck('name', 'id')->all();
     }
 }

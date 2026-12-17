@@ -23,5 +23,6 @@ return [
         'alphabet' => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789',
     ],
 
-    'students_per_page' => 20,
+    // Rows per page on every paged list.
+    'per_page' => 20,
 ];

@@ -82,10 +82,10 @@ class SharedComponentsTest extends TestCase
             ->assertSee('2026-01458');
     }
 
-    public function test_course_options_list_every_course_by_name(): void
+    public function test_course_options_list_every_course_in_order(): void
     {
         $this->assertSame(
-            ['Bachelor of Elementary Education', 'Bachelor of Secondary Education', 'BS Information Technology', 'BS Tourism Management'],
+            ['BS Information Technology', 'Bachelor of Secondary Education', 'Bachelor of Elementary Education', 'BS Tourism Management'],
             array_values(Course::options()),
         );
     }
