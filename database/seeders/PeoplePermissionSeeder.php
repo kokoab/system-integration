@@ -10,10 +10,10 @@ class PeoplePermissionSeeder extends PermissionSeeder
     protected function permissions(): array
     {
         return [
-            ...self::grant(Permission::ViewStudents, [Role::Administrator]),
-            ...self::grant(Permission::EditStudents, [Role::Administrator]),
-            ...self::grant(Permission::ViewTeachers, [Role::Administrator]),
-            ...self::grant(Permission::AddTeachers, [Role::Administrator]),
+            [Permission::ViewStudents, [Role::Administrator]],
+            [Permission::EditStudents, [Role::Administrator]],
+            [Permission::ViewTeachers, [Role::Administrator]],
+            [Permission::AddTeachers, [Role::Administrator]],
         ];
     }
 }

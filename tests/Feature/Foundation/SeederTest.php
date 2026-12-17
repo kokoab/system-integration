@@ -5,6 +5,7 @@ namespace Tests\Feature\Foundation;
 use App\Enums\Permission;
 use App\Models\Course;
 use App\Models\Enrollment;
+use App\Models\Subject;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use RuntimeException;
@@ -23,6 +24,9 @@ class SeederTest extends TestCase
         $this->assertTrue($administrator->can(Permission::ViewStudents->value));
         $this->assertFalse($administrator->can(Permission::EnterGrades->value));
         $this->assertSame(185, Enrollment::whereNotNull('grade')->count());
+        // The build plan's test data: an empty subject and a class of 45.
+        $this->assertTrue(Subject::doesntHave('enrollments')->exists());
+        $this->assertSame(45, Subject::withCount('enrollments')->get()->max('enrollments_count'));
         $this->assertTrue(User::where('id_number', '2026-01458')->firstOrFail()->can(Permission::JoinSubject->value));
     }
 

@@ -1,11 +1,11 @@
 <?php
 
-use App\Support\DatabaseConnection;
+use Illuminate\Database\LostConnectionDetector;
+use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Spatie\Permission\Middleware\PermissionMiddleware;
-use Spatie\Permission\Middleware\RoleMiddleware;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -14,7 +14,6 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias([
-            'role' => RoleMiddleware::class,
             'permission' => PermissionMiddleware::class,
         ]);
 
@@ -22,12 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => route('home'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        // MySQL unreachable: show "Can't connect" instead of a generic error.
-        $exceptions->render(function (Throwable $exception) {
-            if (DatabaseConnection::isUnavailable($exception)) {
-                return response()->view('errors.503', status: 503);
-            }
-
-            return null;
-        });
+        // MySQL can't be reached (stopped, gone away, or refusing the login): show "Can't connect".
+        // Every other database error stays a normal 500. Laravel's own detector decides.
+        $exceptions->render(fn (QueryException $exception) => (new LostConnectionDetector)->causedByLostConnection($exception)
+            ? response()->view('errors.503', status: 503)
+            : null);
     })->create();

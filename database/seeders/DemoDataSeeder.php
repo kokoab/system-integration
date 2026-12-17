@@ -29,13 +29,15 @@ class DemoDataSeeder extends Seeder
     private const SUBJECTS = [
         ['IT 311', 'System Integration and Architecture', 'T-1001', 36, 36, 'K7P2QX'],
         ['IT 221', 'Networking 1', 'T-1001', 41, 27, 'N3TW4K'],
-        ['IT 101', 'Introduction to Computing', 'T-1001', 44, 0, 'CMP7VB'],
+        ['IT 101', 'Introduction to Computing', 'T-1001', 45, 0, 'CMP7VB'],
         ['IT 313', 'Mobile Application Development', 'T-1002', 30, 30, 'MBL8DV'],
         ['IT 411', 'Capstone Project 1', 'T-1002', 34, 12, 'CPS9TN'],
         ['IT 312', 'Information Assurance and Security', 'T-1003', 38, 38, 'SEC4RX'],
         ['IT 314', 'Quantitative Methods', 'T-1004', 32, 32, 'QNT5MZ'],
         ['GE 108', 'Ethics', 'T-1005', 40, 0, 'ETH6CS'],
-        ['ED 314', 'Building and Enhancing New Literacies Across the Curriculum', 'T-1006', 28, 10, 'LIT2RY'],
+        ['ED 314', 'Building and Enhancing New Literacies Across the Curriculum', 'T-1006', 28, 10, 'LTR2RY'],
+        // Just created: nobody has joined yet.
+        ['IT 316', 'Social Issues and Professional Practice in IT', 'T-1002', 0, 0, 'SIP4TQ'],
     ];
 
     // Lia Mercado's grades tell the story in the designs. Ethics isn't posted yet.

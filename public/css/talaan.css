@@ -37,6 +37,8 @@
     --rule: #dce3f1;
     --field-edge: #7a859e;
     --red-pen: #b3261e;
+    --red-pen-dark: #8f1e18;
+    --margin-line: rgba(179, 38, 30, 0.35);
     --red-tint: #fbeceb;
 
     --radius-control: 8px;
@@ -80,9 +82,7 @@
 h1, .page-title { font-size: 1.75rem; font-weight: 600; margin: 0; }
 h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
 .text-soft { color: var(--soft-ink); }
-.text-small { font-size: 0.875rem; }
 .signature { font-family: "Playwrite US Trad", cursive; font-size: 1.75rem; color: var(--cover); }
-.key-figure { font-size: 2rem; font-weight: 500; line-height: 1; }
 
 /* ---------- Buttons (tab shape) ---------- */
 
@@ -122,8 +122,8 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
 .btn-danger {
     --bs-btn-bg: var(--red-pen);
     --bs-btn-border-color: var(--red-pen);
-    --bs-btn-hover-bg: #8f1e18;
-    --bs-btn-hover-border-color: #8f1e18;
+    --bs-btn-hover-bg: var(--red-pen-dark);
+    --bs-btn-hover-border-color: var(--red-pen-dark);
 }
 
 /* Square buttons that hold only an icon: menu, close, paging. */
@@ -178,14 +178,6 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
     background: var(--paper);
 }
 
-.card-header-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 1.25rem;
-}
-
 .table-card { overflow: hidden; }
 .table-card .table-responsive { margin: 0; }
 
@@ -211,7 +203,7 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
 .table > tbody tr:last-child td { border-bottom: 0; }
 
 /* The red margin line sits only before a column of grades. */
-.grade-column { border-left: 2px solid rgba(179, 38, 30, 0.35); width: 9rem; }
+.grade-column { border-left: 2px solid var(--margin-line); width: 9rem; }
 .grade-posted { color: var(--cover); font-weight: 600; }
 
 .table-footer {
@@ -225,6 +217,40 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
     color: var(--soft-ink);
     font-size: 0.875rem;
 }
+
+/* ---------- Grade entry (DESIGN.md "Entering grades") ---------- */
+
+/* The field looks like text until focused, in the same box, so nothing moves. */
+.grade-cell { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+.grade-input {
+    width: 4.5rem;
+    min-height: var(--control-height);
+    padding: 0 0.5rem;
+    border: 1px solid transparent;
+    border-bottom-color: var(--rule);
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--cover);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.grade-input:hover { border-color: var(--rule); }
+.grade-input:focus { outline: none; border-color: var(--cover); background: var(--paper); box-shadow: 0 0 0 0.2rem var(--bs-focus-ring-color); }
+
+.grade-old { display: none; color: var(--soft-ink); text-decoration: line-through; }
+.grade-cell.is-edited .grade-input { background: var(--tint); }
+.grade-cell.is-edited .grade-old { display: inline; }
+.grade-cell.is-invalid .grade-input { border-color: var(--red-pen); background: var(--paper); }
+.grade-error { flex-basis: 100%; color: var(--red-pen); font-size: 0.875rem; }
+
+/* A changed posted grade in the confirmation dialog. */
+.grade-change { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid var(--rule); }
+.grade-change:last-child { border-bottom: 0; }
+.grade-change-values { display: flex; align-items: center; gap: 0.5rem; padding-left: 1rem; border-left: 2px solid var(--margin-line); font-variant-numeric: tabular-nums; }
+.grade-old-value { color: var(--soft-ink); text-decoration: line-through; }
+.grade-new-value { color: var(--cover); font-size: 1.75rem; font-weight: 600; }
 
 /* ---------- People ---------- */
 
@@ -242,8 +268,10 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
 }
 
 .avatar-lg { width: 56px; height: 56px; font-size: 1.125rem; }
+.avatar-xl { width: 64px; height: 64px; font-size: 1.25rem; }
 
 .person { display: flex; align-items: center; gap: 0.75rem; min-width: 0; }
+.person > div { min-width: 0; }
 .person-name { font-weight: 500; overflow-wrap: anywhere; }
 .person-detail { color: var(--soft-ink); font-size: 0.875rem; overflow-wrap: anywhere; }
 
@@ -305,6 +333,7 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
 }
 
 .brand:hover { color: #fff; }
+.brand-blue, .brand-blue:hover { color: var(--cover); }
 
 .nav-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.25rem; }
 
@@ -393,11 +422,15 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
     min-height: 32px;
 }
 
+@media (max-width: 991.98px) {
+    .back-link { min-height: 44px; }
+}
+
 /* ---------- Guest pages (sign in, register, errors) ---------- */
 
 .guest-shell { min-height: 100vh; display: grid; place-items: center; padding: 2rem 1rem; }
 .guest-card { width: 100%; max-width: 440px; padding: 2rem; }
-.guest-card .brand { color: var(--cover); padding: 0 0 1.5rem; }
+.guest-card .brand { padding: 0 0 1.5rem; }
 
 /* ---------- Empty states ---------- */
 
@@ -431,6 +464,10 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
     --bs-modal-footer-border-color: var(--rule);
     --bs-backdrop-bg: var(--ink);
     --bs-backdrop-opacity: 0.4;
+}
+
+@media (min-width: 576px) {
+    .modal-wide { --bs-modal-width: 560px; }
 }
 
 .modal-header { gap: 1rem; }

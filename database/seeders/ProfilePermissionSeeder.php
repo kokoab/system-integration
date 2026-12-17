@@ -10,7 +10,7 @@ class ProfilePermissionSeeder extends PermissionSeeder
     protected function permissions(): array
     {
         return [
-            ...self::grant(Permission::EditOwnProfile, [Role::Student]),
+            [Permission::EditOwnProfile, [Role::Student]],
         ];
     }
 }

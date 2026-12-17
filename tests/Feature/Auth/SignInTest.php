@@ -45,6 +45,13 @@ class SignInTest extends TestCase
         $this->assertGuest();
     }
 
+    public function test_a_malformed_id_gets_a_message_not_an_error(): void
+    {
+        $this->post(route('sign-in.store'), ['id_number' => ['x'], 'password' => 'password'])
+            ->assertRedirect()
+            ->assertSessionHasErrors('id_number');
+    }
+
     public function test_empty_fields_are_reported(): void
     {
         $this->post(route('sign-in.store'), [])

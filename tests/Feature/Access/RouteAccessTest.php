@@ -5,6 +5,8 @@ namespace Tests\Feature\Access;
 use App\Models\Student;
 use App\Models\Subject;
 use App\Models\User;
+use Illuminate\Routing\Route as RouteDefinition;
+use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
@@ -104,6 +106,66 @@ class RouteAccessTest extends TestCase
             $this->{$signIn}();
             $this->get(route('admin.subjects.show', $subject))->assertForbidden();
             $this->get(route('admin.students.edit', $student))->assertForbidden();
+        }
+    }
+
+    /** @return array<string, array{string, string, string}> route, method, a role that must be refused */
+    public static function writeRoutesAndWrongRoles(): array
+    {
+        $writes = [
+            'my-subjects.store' => ['post', 'student'],
+            'profile.update' => ['put', 'student'],
+            'subjects.store' => ['post', 'teacher'],
+            'admin.teachers.store' => ['post', 'administrator'],
+        ];
+        $cases = [];
+
+        foreach ($writes as $route => [$method, $owner]) {
+            foreach (array_diff(['student', 'teacher', 'administrator'], [$owner]) as $role) {
+                $cases["{$route} as {$role}"] = [$route, $method, $role];
+            }
+        }
+
+        return $cases;
+    }
+
+    #[DataProvider('writeRoutesAndWrongRoles')]
+    public function test_changes_are_refused_for_the_wrong_role(string $route, string $method, string $role): void
+    {
+        $this->signIn(User::factory()->{$role}()->create());
+
+        $this->{$method}(route($route), [])->assertForbidden();
+    }
+
+    public function test_only_administrators_update_a_student(): void
+    {
+        $student = Student::factory()->create();
+
+        foreach (['signInAsStudent', 'signInAsTeacher'] as $signIn) {
+            $this->{$signIn}();
+            $this->put(route('admin.students.update', $student), [])->assertForbidden();
+        }
+    }
+
+    public function test_every_route_is_guarded(): void
+    {
+        $open = ['sign-in', 'sign-in.store', 'register', 'register.store', 'dev.components'];
+
+        foreach (Route::getRoutes() as $route) {
+            /** @var RouteDefinition $route */
+            if (in_array($route->getName(), $open, true) || str_starts_with($route->uri(), 'storage/')) {
+                continue;
+            }
+
+            $middleware = $route->gatherMiddleware();
+            $this->assertContains('auth', $middleware, "{$route->uri()} must require sign-in.");
+
+            if (in_array($route->getName(), ['home', 'sign-out'], true)) {
+                continue;
+            }
+
+            $guarded = collect($middleware)->contains(fn ($m) => is_string($m) && (str_starts_with($m, 'permission:') || str_starts_with($m, 'can:')));
+            $this->assertTrue($guarded, "{$route->uri()} needs a permission or ownership check.");
         }
     }
 

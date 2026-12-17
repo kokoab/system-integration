@@ -10,8 +10,8 @@ class GradePermissionSeeder extends PermissionSeeder
     protected function permissions(): array
     {
         return [
-            ...self::grant(Permission::EnterGrades, [Role::Teacher]),
-            ...self::grant(Permission::ViewAllGrades, [Role::Administrator]),
+            [Permission::EnterGrades, [Role::Teacher]],
+            [Permission::ViewAllGrades, [Role::Administrator]],
         ];
     }
 }

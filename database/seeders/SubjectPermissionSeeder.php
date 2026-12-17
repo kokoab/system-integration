@@ -10,10 +10,10 @@ class SubjectPermissionSeeder extends PermissionSeeder
     protected function permissions(): array
     {
         return [
-            ...self::grant(Permission::ViewOwnSubjects, [Role::Student]),
-            ...self::grant(Permission::JoinSubject, [Role::Student]),
-            ...self::grant(Permission::ManageOwnSubjects, [Role::Teacher]),
-            ...self::grant(Permission::ViewAllSubjects, [Role::Administrator]),
+            [Permission::ViewOwnSubjects, [Role::Student]],
+            [Permission::JoinSubject, [Role::Student]],
+            [Permission::ManageOwnSubjects, [Role::Teacher]],
+            [Permission::ViewAllSubjects, [Role::Administrator]],
         ];
     }
 }

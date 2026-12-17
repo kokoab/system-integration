@@ -1,0 +1,58 @@
+<?php
+
+namespace Tests\Feature\Foundation;
+
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\MessageBag;
+use Illuminate\Support\ViewErrorBag;
+use Tests\TestCase;
+
+class SharedComponentsTest extends TestCase
+{
+    public function test_search_ignores_a_crafted_array_in_the_url(): void
+    {
+        request()->query->set('search', ['x']);
+
+        $this->blade('<x-search label="Search students" />')
+            ->assertSee('Search students')
+            ->assertSee('value=""', false);
+    }
+
+    public function test_search_keeps_the_typed_term(): void
+    {
+        request()->query->set('search', 'Mercado');
+
+        $this->blade('<x-search label="Search students" />')->assertSee('value="Mercado"', false);
+    }
+
+    public function test_paging_keeps_the_search_term(): void
+    {
+        request()->query->set('search', 'Mercado');
+        $paginator = new LengthAwarePaginator(range(1, 20), 121, 20, 1, ['path' => '/admin/students']);
+
+        $this->blade('<x-paging :paginator="$paginator" />', ['paginator' => $paginator])
+            ->assertSee('1 to 20 of 121')
+            ->assertSee('search=Mercado', false);
+    }
+
+    public function test_a_grade_shows_not_yet_until_posted(): void
+    {
+        $this->blade('<x-grade :value="null" />')->assertSee('Not yet');
+        $this->blade('<x-grade value="1.5" />')->assertSee('1.50');
+    }
+
+    public function test_an_edited_grade_shows_the_old_one_and_the_reason(): void
+    {
+        request()->setLaravelSession(app('session.store'));
+        session()->flash('_old_input', ['grades' => [7 => '0.50']]);
+        $errors = new ViewErrorBag;
+        $errors->put('default', new MessageBag(['grades.7' => '1.00 to 5.00']));
+        view()->share('errors', $errors);
+
+        $this->blade('<x-grade-input name="grades[7]" original="1.75" label="Grade for Lia Mercado" />')
+            ->assertSee('is-edited', false)
+            ->assertSee('value="0.50"', false)
+            ->assertSee('1.75')
+            ->assertSee('1.00 to 5.00');
+    }
+}

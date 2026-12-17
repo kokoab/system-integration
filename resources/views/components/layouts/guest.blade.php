@@ -6,7 +6,7 @@
 <x-layouts.document :title="$title">
     <main class="guest-shell">
         <div class="card guest-card">
-            <a href="{{ url('/') }}" class="brand"><img src="{{ asset('images/logo-blue.svg') }}" alt="" width="28" height="28">Talaan</a>
+            <x-brand blue />
             {{ $slot }}
         </div>
     </main>

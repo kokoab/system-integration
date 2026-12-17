@@ -20,7 +20,11 @@ class AppServiceProvider extends ServiceProvider
         Paginator::defaultView('pagination.default');
 
         // Five sign-in attempts a minute for each ID number from each address.
-        RateLimiter::for('sign-in', fn (Request $request) => Limit::perMinute(5)
-            ->by(Str::lower((string) $request->input('id_number')).'|'.$request->ip()));
+        RateLimiter::for('sign-in', function (Request $request) {
+            // Runs before validation, so a malformed ID (for example an array) counts as empty.
+            $idNumber = $request->input('id_number');
+
+            return Limit::perMinute(5)->by(Str::lower(is_string($idNumber) ? $idNumber : '').'|'.$request->ip());
+        });
     }
 }
