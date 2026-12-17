@@ -22,3 +22,15 @@
         </div>
     </div>
 </div>
+@if ($open)
+    {{-- Without JavaScript the dialog can't open, so show the same content as a card. --}}
+    <noscript>
+        <div class="card mt-4">
+            <div class="modal-header"><h2 class="modal-title">{{ $title }}</h2></div>
+            <div class="modal-body">{{ $slot }}</div>
+            @isset($footer)
+                <div class="modal-footer">{{ $footer }}</div>
+            @endisset
+        </div>
+    </noscript>
+@endif

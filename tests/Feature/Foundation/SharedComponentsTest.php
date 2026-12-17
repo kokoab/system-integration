@@ -36,6 +36,23 @@ class SharedComponentsTest extends TestCase
             ->assertSee('value=""', false);
     }
 
+    public function test_search_in_filter_mode_stays_on_the_page(): void
+    {
+        $this->blade('<x-search label="Search students" filter />')
+            ->assertSee('data-filter', false)
+            ->assertDontSee('<form', false);
+    }
+
+    public function test_an_open_dialog_also_shows_without_javascript(): void
+    {
+        $this->blade('<x-dialog id="d" title="2 posted grades will change" icon="pencil" open>Body</x-dialog>')
+            ->assertSee('data-open-on-load', false)
+            ->assertSee('<noscript>', false);
+
+        $this->blade('<x-dialog id="d" title="Join a subject" icon="key-round">Body</x-dialog>')
+            ->assertDontSee('<noscript>', false);
+    }
+
     public function test_paging_keeps_the_search_term(): void
     {
         request()->query->set('search', 'Mercado');

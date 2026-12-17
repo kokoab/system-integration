@@ -31,3 +31,21 @@ document.querySelectorAll('[data-mirror]').forEach((element) => {
     field.addEventListener('input', show);
     show();
 });
+
+// A search in filter mode hides rows that don't match, without reloading the page.
+document.querySelectorAll('[data-filter]').forEach((box) => {
+    const rows = document.querySelectorAll('[data-search]');
+    const noMatch = document.querySelector('[data-no-match]');
+    box.hidden = false;
+    box.querySelector('input').addEventListener('input', (event) => {
+        const term = event.target.value.trim().toLowerCase();
+        let shown = 0;
+        rows.forEach((row) => {
+            row.hidden = !row.dataset.search.toLowerCase().includes(term);
+            shown += row.hidden ? 0 : 1;
+        });
+        if (noMatch) {
+            noMatch.hidden = shown > 0;
+        }
+    });
+});
