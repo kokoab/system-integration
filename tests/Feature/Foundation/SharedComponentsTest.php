@@ -3,6 +3,7 @@
 namespace Tests\Feature\Foundation;
 
 use App\Models\Course;
+use App\Models\User;
 use App\Support\SearchTerm;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -66,6 +67,16 @@ class SharedComponentsTest extends TestCase
     public function test_search_patterns_treat_percent_and_underscore_as_text(): void
     {
         $this->assertSame('%50\\%\\_off%', SearchTerm::contains('50%_off'));
+    }
+
+    public function test_where_contains_matches_percent_literally(): void
+    {
+        User::factory()->create(['name' => '50% Club']);
+        User::factory()->create(['name' => 'Fifty Club']);
+
+        $names = SearchTerm::whereContains(User::query(), 'name', '50%')->pluck('name')->all();
+
+        $this->assertSame(['50% Club'], $names);
     }
 
     public function test_a_row_link_makes_the_row_open_its_page(): void
