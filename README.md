@@ -36,7 +36,7 @@ You need [Docker Desktop](https://www.docker.com/products/docker-desktop/). Noth
 
 To start again with fresh demo data, run `docker compose exec app php artisan migrate:fresh --seed`. Running `composer setup` again does the same and wipes your changes; `db:seed` on its own fails because the demo people already exist. To stop, run `docker compose down`. The data stays in a Docker volume until you run `docker compose down -v`.
 
-MySQL reads `DB_PASSWORD` only on its first start. To change it later, run `docker compose down -v` (this deletes the data) and start again. If the password in `.env` doesn't match, every page shows "Can't connect. Check your connection.", the same page as when MySQL is stopped; the real error is in `storage/logs/laravel.log`.
+MySQL reads `DB_PASSWORD` only on its first start. To change it later, run `docker compose down -v` (this deletes the data) and start again. If the password in `.env` doesn't match, any page that reads data (including pressing **Sign in**) shows "Can't connect. Check your connection.", the same page as when MySQL is stopped; the real error is in `storage/logs/laravel.log`.
 
 If port 8088 is taken, set `APP_PORT` and `APP_URL` in `.env` and start again.
 
