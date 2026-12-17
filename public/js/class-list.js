@@ -1,8 +1,9 @@
 // The class list's own script. The page works without it: every grade is a plain text field
-// in a form that submits normally, and the search box stays hidden. This only adds comfort.
+// in a form that submits normally. This only adds comfort. The search box is the shared filter
+// search in talaan.js.
 
 const gradeFields = () =>
-    Array.from(document.querySelectorAll('.grade-input')).filter((field) => !field.closest('[data-student]').hidden);
+    Array.from(document.querySelectorAll('.grade-input')).filter((field) => !field.closest('tr').hidden);
 
 function moveFrom(field, step) {
     const fields = gradeFields();
@@ -76,24 +77,6 @@ document.addEventListener('focusin', (event) => {
         event.target.select();
     }
 });
-
-// Search: hide the rows that don't match, without reloading, so typed grades stay.
-const filterBox = document.querySelector('[data-student-filter-box]');
-if (filterBox) {
-    filterBox.hidden = false;
-    const noMatch = document.querySelector('[data-no-match]');
-    const rows = document.querySelectorAll('[data-student]');
-
-    filterBox.querySelector('input').addEventListener('input', (event) => {
-        const term = event.target.value.trim().toLowerCase();
-        let shown = 0;
-        rows.forEach((row) => {
-            row.hidden = !row.dataset.search.includes(term);
-            shown += row.hidden ? 0 : 1;
-        });
-        noMatch.hidden = shown > 0;
-    });
-}
 
 // After a rejected save, go to the first wrong grade.
 document.querySelector('.grade-cell.is-invalid .grade-input')?.focus();
