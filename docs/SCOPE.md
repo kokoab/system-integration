@@ -9,11 +9,11 @@ Three tiers. The interface never talks to the database directly.
 | Component | What it does | What we use |
 |---|---|---|
 | User interface | Pages for students, teachers and administrators | Web browser showing Blade pages styled with Bootstrap |
-| Network | Carries requests and responses | HTTP over the local network |
+| Network | Carries requests and responses | HTTP from the browser to nginx at `localhost`, then Docker's internal network between the containers |
 | Application server | Checks each request and applies the rules | Laravel (PHP) behind nginx |
 | Security | Confirms who the user is and what their role allows | Laravel sign-in with hashed passwords, roles and permissions, policies |
 | Database server | Stores the records | MySQL |
-| Hardware | Runs everything | The presenter's laptop running Docker, and each user's device |
+| Hardware | Runs everything | The presenter's laptop: it runs the browser and the three Docker containers |
 
 Everything runs in Docker on one laptop: an `nginx` container, an `app` container with PHP, and a `mysql` container. Nothing is deployed online.
 
