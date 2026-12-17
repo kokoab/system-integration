@@ -7,6 +7,7 @@ use Illuminate\Foundation\Http\FormRequest;
 // Who may post is decided by the route (permission and SubjectPolicy). This checks the input only.
 class SaveGradesRequest extends FormRequest
 {
+    /** @return array<string, mixed> */
     public function rules(): array
     {
         return [
