@@ -6,7 +6,7 @@
 <aside class="sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="sidebar" aria-label="Main">
     <div class="sidebar-inner">
         <div class="d-flex align-items-start justify-content-between">
-            <a href="{{ route('home') }}" class="brand"><x-icon name="notebook-pen" />Talaan</a>
+            <a href="{{ route('home') }}" class="brand"><img src="{{ asset('images/logo.svg') }}" alt="" width="28" height="28">Talaan</a>
             <button type="button" class="btn btn-icon text-white d-lg-none me-2" data-bs-dismiss="offcanvas" data-bs-target="#sidebar" aria-label="Close menu">
                 <x-icon name="x" />
             </button>

@@ -148,6 +148,7 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
 }
 
 .form-control:focus, .form-select:focus {
+    background-color: var(--paper);
     border-color: var(--cover);
     box-shadow: 0 0 0 0.2rem var(--bs-focus-ring-color);
 }
