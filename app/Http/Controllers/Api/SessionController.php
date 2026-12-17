@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 // Signing in and out of the student app: a token instead of the website's session cookie.
 class SessionController extends Controller
@@ -18,7 +19,7 @@ class SessionController extends Controller
     {
         // Checks the ID number and password without starting a session.
         if (! Auth::once($request->credentials())) {
-            return response()->json(['message' => 'Wrong ID number or password.', 'errors' => ['id_number' => ['Wrong ID number or password.']]], 422);
+            throw ValidationException::withMessages(['id_number' => SignInRequest::WRONG_CREDENTIALS]);
         }
 
         $user = Auth::user();

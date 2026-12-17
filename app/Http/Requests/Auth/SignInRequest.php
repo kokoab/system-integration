@@ -6,6 +6,9 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class SignInRequest extends FormRequest
 {
+    // One message for an unknown ID and a wrong password, so IDs can't be discovered by signing in.
+    public const WRONG_CREDENTIALS = 'Wrong ID number or password.';
+
     /** @return array<string, list<string>> */
     public function rules(): array
     {

@@ -19,9 +19,8 @@ class SignInController extends Controller
     public function store(SignInRequest $request): RedirectResponse
     {
         if (! Auth::attempt($request->credentials())) {
-            // One message for an unknown ID and a wrong password, so IDs can't be discovered here.
             return back()
-                ->withErrors(['id_number' => 'Wrong ID number or password.'])
+                ->withErrors(['id_number' => SignInRequest::WRONG_CREDENTIALS])
                 ->onlyInput('id_number');
         }
 
