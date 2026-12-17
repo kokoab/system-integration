@@ -3,7 +3,9 @@
     $id = $attributes->get('id', $name);
     $hasError = $errors->has($name);
     // Never put a password back into the page.
-    $current = $type === 'password' ? null : old($name, $value);
+    // Never put a password back into the page, and ignore a crafted array (name[]=x).
+    $old = $type === 'password' ? null : old($name, $value);
+    $current = is_array($old) ? null : $old;
     $describedBy = collect([$help ? "{$id}-help" : null, $hasError ? "{$id}-error" : null])->filter()->implode(' ');
 @endphp
 <div class="mb-3">

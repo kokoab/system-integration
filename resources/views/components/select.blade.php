@@ -3,7 +3,8 @@
 @php
     $id = $attributes->get('id', $name);
     $hasError = $errors->has($name);
-    $current = (string) old($name, $selected);
+    $old = old($name, $selected);
+    $current = is_array($old) ? '' : (string) $old;
 @endphp
 <div class="mb-3">
     <label for="{{ $id }}" class="form-label">{{ $label }}</label>

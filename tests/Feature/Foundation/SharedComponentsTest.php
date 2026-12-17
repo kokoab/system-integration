@@ -25,6 +25,17 @@ class SharedComponentsTest extends TestCase
         $this->blade('<x-search label="Search students" />')->assertSee('value="Mercado"', false);
     }
 
+    public function test_fields_ignore_a_crafted_array_in_old_input(): void
+    {
+        request()->setLaravelSession(app('session.store'));
+        session()->flash('_old_input', ['join_code' => ['x'], 'course_id' => ['1']]);
+        view()->share('errors', new ViewErrorBag);
+
+        $this->blade('<x-field label="Join code" name="join_code" /><x-select label="Course" name="course_id" :options="[1 => \'BSIT\']" />')
+            ->assertSee('Join code')
+            ->assertSee('value=""', false);
+    }
+
     public function test_paging_keeps_the_search_term(): void
     {
         request()->query->set('search', 'Mercado');
