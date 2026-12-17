@@ -26,7 +26,7 @@
             </ul>
         </nav>
         <div class="sidebar-person">
-            <x-person :name="$user->name" :detail="$user->id_number" />
+            <x-person :name="$user->name" :detail="ucfirst($user->getRoleNames()->first())" />
             <form method="POST" action="{{ route('sign-out') }}">
                 @csrf
                 <button type="submit" class="sign-out"><x-icon name="log-out" />Sign out</button>

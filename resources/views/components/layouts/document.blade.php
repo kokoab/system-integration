@@ -13,5 +13,7 @@
     {{ $slot }}
     <script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('js/talaan.js') }}"></script>
+    {{-- A page that needs its own script pushes it here, for example the class list. --}}
+    @stack('scripts')
 </body>
 </html>

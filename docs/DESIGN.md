@@ -57,12 +57,10 @@ Hanken Grotesk for everything, including the logo: 400, 500 and 600 only. Its fi
 
 ## Tables
 
-- A table is a card with a border, 12 px corners and the page margin on both sides. Its header and paging belong to the card. Search and filters sit above it: search first on the left with its label, then the filters.
-- Columns have a minimum and a flexible width. The name column takes spare space up to a limit, and the content area stops growing at 1280 px.
-- When space runs out, columns leave in this order: Registered, Subjects, Course. On Subjects, Units leaves first. They stay available in the detail panel. If the hidden column is the one the table is sorted by, a Sort by select appears beside the filters. Nothing is cut off mid-word and type never shrinks to fit.
-- While someone searches, filter chips count the results.
+- A table is a card with a border, 12 px corners and the page margin on both sides. Its paging belongs to the card. A search box, when the page has one, sits above it with its label.
+- The name column takes spare space. The content area stops growing at 1280 px. Under 992 px a wide table scrolls inside its card; nothing is cut off mid-word and type never shrinks to fit.
+- No filters, sorting or column hiding (out of scope, 17 Dec 2026). Lists page through 20 rows at a time, with no rows-per-page select.
 - Under 992 px, every control is at least 44 px high, including paging arrows and close buttons.
-- Columns that can be sorted show a small sort icon, with a stronger one on the current column.
 - Rows are about 60 px with two lines, the header about 44 px with readable text.
 
 ## Screen sizes
@@ -99,7 +97,7 @@ The grade column works like a spreadsheet. Nothing is sent until the teacher sav
 4. One **Save grades** button covers the whole class, however many grades were edited. It sits at the top right with the page title, and stays in view while scrolling. It is disabled until something changes.
 5. A wrong grade keeps its field outlined in red with the reason directly below the number: "1.00 to 5.00". Save takes the teacher to it.
 
-There is no Change, Save or Cancel button in a row, no "Ready to post" status, and no second bar at the bottom. Filters are All, No grade and Graded.
+There is no Change, Save or Cancel button in a row, no "Ready to post" status, no second bar at the bottom, and no filters. A search box finds a student in the class. The keyboard behaviour above needs a small script that loads only on the class list.
 
 If only empty grades were filled, Save saves at once and a short message confirms it. If any posted grade was changed, Save opens one dialog that lists those changes. Its title counts the posted grades being changed, and its button saves everything: "2 posted grades will change", "Save grades".
 
@@ -107,7 +105,7 @@ A class list shows all its students without paging, so an unsaved grade is never
 
 ## Dialogs
 
-A dialog appears only when someone is about to lose or overwrite something, or needs to fill in two or more fields. Signing out loses nothing, so it happens at once; only unsaved grades ask first. It should show the thing itself, so people can decide by looking.
+A dialog appears only when someone is about to overwrite something, or fills in a short form started from a list: Join a subject, Create subject, Add teacher. Signing out loses nothing, so it happens at once. It should show the thing itself, so people can decide by looking.
 
 - 480 px wide for a decision, up to 560 px for a form or a list. 16 px corners, a soft shadow, and the page dimmed behind it with ink at 40%.
 - **Header:** a 48 px icon tile (blue tint, or red tint for deleting), the title at 20, and a close button. **Body:** the actual record, person or list. **Footer:** a divided strip on Desk color with the actions at the right.
