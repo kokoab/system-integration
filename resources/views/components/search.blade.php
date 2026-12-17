@@ -4,7 +4,7 @@
     // A crafted URL such as ?search[]=x must not break the page.
     $term = request($name);
 @endphp
-<form method="GET" action="{{ url()->current() }}" role="search" {{ $attributes->class('mb-3') }}>
+<form method="GET" action="{{ url()->current() }}" role="search" {{ $attributes->class('search-form mb-3') }}>
     <label for="{{ $name }}" class="form-label">{{ $label }}</label>
     <div class="search-field">
         <x-icon name="search" />

@@ -165,6 +165,11 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
 
 .form-control[type="password"] { font-family: "Inter", sans-serif; letter-spacing: 0.1em; }
 
+/* Search sits above a list: full width on phones, a comfortable width on larger screens. */
+@media (min-width: 768px) {
+    .search-form { max-width: 24rem; }
+}
+
 .search-field { position: relative; }
 .search-field .icon { position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%); color: var(--soft-ink); }
 .search-field .form-control { padding-left: 2.5rem; }
