@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import '../../core/api_client.dart';
 import '../../core/session.dart';
@@ -227,15 +228,25 @@ class _JoinSheetState extends State<JoinSheet> {
             capitalization: TextCapitalization.characters,
             autocorrect: false,
             autofocus: true,
-            onChanged: (s) {
-              final upper = s.toUpperCase();
-              if (s != upper) {
-                code.value = code.value.copyWith(
-                  text: upper,
-                  selection: TextSelection.collapsed(offset: upper.length),
+            inputFormatters: [
+              TextInputFormatter.withFunction((oldValue, newValue) {
+                String normalize(String value) =>
+                    value.replaceAll(RegExp(r'\s'), '').toUpperCase();
+                final text = normalize(newValue.text);
+                final offset = newValue.selection.extentOffset.clamp(
+                  0,
+                  newValue.text.length,
                 );
-              }
-            },
+                return TextEditingValue(
+                  text: text,
+                  selection: TextSelection.collapsed(
+                    offset: normalize(
+                      newValue.text.substring(0, offset),
+                    ).length,
+                  ),
+                );
+              }),
+            ],
           ),
           const SizedBox(height: 16),
           ValueListenableBuilder<bool>(

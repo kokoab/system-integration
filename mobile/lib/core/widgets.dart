@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 import 'theme.dart';
 
@@ -61,6 +62,7 @@ class LabelledField extends StatelessWidget {
     this.obscure = false,
     this.suffix,
     this.maxLength,
+    this.inputFormatters,
     this.capitalization = TextCapitalization.none,
     this.autocorrect = true,
     this.onChanged,
@@ -72,6 +74,7 @@ class LabelledField extends StatelessWidget {
   final bool obscure;
   final Widget? suffix;
   final int? maxLength;
+  final List<TextInputFormatter>? inputFormatters;
   final TextCapitalization capitalization;
   final bool autocorrect;
   final ValueChanged<String>? onChanged;
@@ -93,6 +96,7 @@ class LabelledField extends StatelessWidget {
           fontFamily: obscure ? 'Inter' : 'HankenGrotesk',
         ),
         maxLength: maxLength,
+        inputFormatters: inputFormatters,
         textCapitalization: capitalization,
         autocorrect: autocorrect,
         onChanged: onChanged,

@@ -86,6 +86,33 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Join code'), findsWidgets);
   });
+  testWidgets('join code normalizes typing and paste before length limit', (
+    tester,
+  ) async {
+    final s = session((_) => http.Response('{"data":[]}', 200));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SubjectsScreen(session: s, onUnauthorized: () {}),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Join a subject'));
+    await tester.pumpAndSettle();
+    final field = find.widgetWithText(TextField, 'Join code');
+    for (final value in [' ', ' n', 'n3', 'n3t', 'n3tw', 'n3tw4', 'n3tw4k']) {
+      await tester.enterText(field, value);
+      await tester.pump();
+      expect(
+        tester.widget<TextField>(field).controller!.text,
+        value.replaceAll(' ', '').toUpperCase(),
+      );
+    }
+    expect(tester.widget<TextField>(field).controller!.text, 'N3TW4K');
+    await tester.enterText(field, '');
+    await tester.enterText(field, ' n3tw4k ');
+    await tester.pump();
+    expect(tester.widget<TextField>(field).controller!.text, 'N3TW4K');
+  });
   testWidgets('profile rejects invalid names', (tester) async {
     final s = session((_) => http.Response('{}', 200));
     await tester.pumpWidget(
