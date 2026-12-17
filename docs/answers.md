@@ -60,11 +60,11 @@ The User Interface never connects to the Database Server directly. Every request
 
 | Handout step | What happens in our system |
 |---|---|
-| 1. Student submits registration information | The student opens the registration page (`/register`) in the browser and fills in the form: name, student ID, course (chosen from a fixed list: BSIT, BSEd, BEEd, BSTM) and password. They press the register button. |
-| 2. Application receives the information | The browser sends the form over HTTP as a POST request to `/register`. nginx passes it to Laravel, and the route sends it to the registration controller. |
-| 3. System validates the information | A Laravel Form Request checks that every required field is filled in, that the course is on the list, and that no one has already registered the student ID. If a check fails, Laravel sends the form back with a message beside each field that needs fixing, and the student's typing is kept. |
-| 4. Database stores the information | Laravel saves the student in MySQL: a row in `users` (student ID, name and the hashed password, never the plain password), a row in `students` linking the account to the course, and the student role. |
-| 5. System displays confirmation | Laravel signs the student in and redirects to a confirmation page (`/register/done`) that leads to joining a subject with a join code. |
+| 1. Student submits registration information | The student opens the registration page (`/register`) in the browser and fills in the form: full name, student ID, course (chosen from a fixed list of four courses), password and Confirm password. As they type their name, it appears above the form in handwriting. They press **Create account**. |
+| 2. Application receives the information | The browser sends the form over HTTP as a POST request to `/register`. nginx passes it to Laravel, and the route sends it to `RegistrationController@store`. |
+| 3. System validates the information | The Form Request `RegisterRequest` checks that every required field is filled in, that the student ID has the format 2026-01458 and isn't already used, that the course is on the list, and that the password has at least 8 characters and matches its confirmation. More than 10 registration attempts a minute from one address are refused (HTTP 429). If a check fails, Laravel sends the form back with a message beside each field that needs fixing, and the student's typing is kept. |
+| 4. Database stores the information | The service `StudentRegistration` saves the student in MySQL inside one transaction: a row in `users` (student ID, name and the hashed password, never the plain password), the student role, and a row in `students` linking the account to the course. If any part fails, none of it is saved. |
+| 5. System displays confirmation | Laravel signs the student in and redirects to the confirmation page (`/register/done`). It shows the student's name, ID and course, and its **Join a subject** button opens My subjects with the join dialog (`/my-subjects?join=1`). |
 
 Unlike the handout's optional HTML and JavaScript form, which only displays the typed values on the page, our form sends the data to a real application server and saves it in a real database. That makes it a full demonstration of all three tiers working together.
 
@@ -76,13 +76,13 @@ Before the presentation: run `docker compose up -d`, then `docker compose exec a
 
 - Say: "A new student registers. This form is the user interface."
 - Type an invented student: name **Ana Dela Rosa**, student ID **2026-01520**, course **BSIT**, and a password.
-- Press the register button.
+- Press **Create account**.
 - Say: "The browser sent the form to Laravel. Laravel checked it, saved the student in MySQL and signed her in. This is the confirmation, and it leads straight to joining a subject."
 - Optional: join a subject with the code `K7P2QX` to show the next step.
 
 **2. Missing fields**
 
-- Sign out and open `/register` again. Leave the name and the course empty, then press the register button.
+- Sign out and open `/register` again. Leave the name and the course empty, then press **Create account**.
 - Say: "The server checked the form and found missing fields. Each message sits beside the field to fix, and nothing was saved."
 - If the browser blocks the form before sending it, say: "The browser checks first for convenience, but the server checks every request again, because a browser check can be switched off."
 
@@ -101,7 +101,7 @@ Before the presentation: run `docker compose up -d`, then `docker compose exec a
 
 - Press the register button.
 - Say: "The database server is down. Instead of crashing, the application shows 'Can't connect. Check your connection.' with a Try again button, and nothing was saved."
-- Run `docker compose start mysql`, wait a few seconds for MySQL to be ready, press **Try again** and submit the form again.
+- Run `docker compose start mysql`, wait a few seconds for MySQL to be ready, and press **Try again**. The form opens again; fill it in and press **Create account**.
 - Say: "The database is back, so registration works again. The interface, the application server and the database are separate parts, and the application handles one of them failing."
 
 ---
