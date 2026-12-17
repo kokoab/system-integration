@@ -212,6 +212,12 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
 .table > tbody td { height: 60px; vertical-align: middle; padding: 0.5rem 1rem; }
 .table > tbody tr:last-child td { border-bottom: 0; }
 
+/* Rows that open a page: the whole row is the target, the name turns blue on hover. */
+.table tbody tr:has(.row-link) { position: relative; }
+.row-link { color: inherit; font-weight: 500; text-decoration: none; }
+.table tbody tr:hover .row-link, .row-link:focus-visible { color: var(--cover); }
+.row-chevron { width: 3rem; color: var(--soft-ink); text-align: end; }
+
 /* The red margin line sits only before a column of grades. */
 .grade-column { border-left: 2px solid var(--margin-line); width: 9rem; }
 .grade-posted { color: var(--cover); font-weight: 600; }

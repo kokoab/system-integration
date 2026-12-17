@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Foundation;
 
+use App\Support\SearchTerm;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
@@ -51,6 +53,25 @@ class SharedComponentsTest extends TestCase
 
         $this->blade('<x-dialog id="d" title="Join a subject" icon="key-round">Body</x-dialog>')
             ->assertDontSee('<noscript>', false);
+    }
+
+    public function test_the_search_term_is_trimmed_text_or_nothing(): void
+    {
+        $this->assertSame('Mercado', SearchTerm::from(Request::create('/', 'GET', ['search' => '  Mercado '])));
+        $this->assertSame('', SearchTerm::from(Request::create('/', 'GET', ['search' => ['x']])));
+        $this->assertSame('', SearchTerm::from(Request::create('/')));
+    }
+
+    public function test_search_patterns_treat_percent_and_underscore_as_text(): void
+    {
+        $this->assertSame('%50\\%\\_off%', SearchTerm::contains('50%_off'));
+    }
+
+    public function test_a_row_link_makes_the_row_open_its_page(): void
+    {
+        $this->blade('<x-row-link href="/admin/students/1/edit">Lia Mercado</x-row-link>')
+            ->assertSee('class="row-link stretched-link"', false)
+            ->assertSee('Lia Mercado');
     }
 
     public function test_paging_keeps_the_search_term(): void
