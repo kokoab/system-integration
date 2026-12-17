@@ -416,8 +416,8 @@ h2, .section-title { font-size: 1.125rem; font-weight: 600; margin: 0; }
 .skip-link:focus { top: 1rem; }
 
 /* One visible focus ring for everything a keyboard can reach. */
-:focus-visible { outline: 3px solid var(--cover); outline-offset: 2px; }
-.sidebar :focus-visible, .topbar :focus-visible, .guest-page .brand:focus-visible { outline-color: #fff; }
+:focus-visible, .btn:focus-visible { outline: 3px solid var(--cover); outline-offset: 2px; box-shadow: none; }
+.sidebar :focus-visible, .topbar :focus-visible, .sidebar .btn:focus-visible, .topbar .btn:focus-visible, .guest-page .brand:focus-visible { outline-color: #fff; }
 
 .app-content {
     max-width: var(--content-max);

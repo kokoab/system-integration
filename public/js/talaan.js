@@ -66,3 +66,14 @@ desktop.addEventListener('change', (event) => {
         bootstrap.Offcanvas.getInstance(sidebar)?.hide();
     }
 });
+
+// A sticky header covers the top of the page, so scrolling to a focused field keeps it below
+// the header (its height changes with the screen width, so measure it).
+const stickyHeader = document.querySelector('.page-header-sticky');
+if (stickyHeader) {
+    const keepClear = () => {
+        document.documentElement.style.scrollPaddingTop = `${stickyHeader.offsetHeight + 16}px`;
+    };
+    keepClear();
+    window.addEventListener('resize', keepClear);
+}
