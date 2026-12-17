@@ -67,7 +67,7 @@ docker compose exec app vendor/bin/phpstan analyse --memory-limit=1G
 
 | Path | Contents |
 |---|---|
-| `routes/<feature>.php` | One route file per feature, each route guarded by a permission |
+| `routes/<feature>.php` | One route file per feature; signed-in routes are guarded by a permission |
 | `app/Http/Controllers/<Feature>/` | Request handling |
 | `app/Http/Requests/<Feature>/` | Input validation |
 | `app/Services/<Feature>/` | The rules |

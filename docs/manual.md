@@ -32,7 +32,7 @@ You need a laptop with [Docker Desktop](https://www.docker.com/products/docker-d
    ```
 
 3. Open `.env` in a text editor and fill in two passwords:
-   - `DB_PASSWORD`: the password Laravel uses to connect to MySQL. Choose anything; nobody types it in the app.
+   - `DB_PASSWORD`: the password Laravel uses to connect to MySQL. Choose anything; nobody types it on any page.
    - `ADMIN_PASSWORD`: the administrator's sign-in password. The administrator's ID number is `ADMIN_ID_NUMBER`, which is `ADMIN-0001` unless you change it.
 4. Build and start the containers. The first time takes a few minutes.
 
@@ -57,7 +57,7 @@ You need a laptop with [Docker Desktop](https://www.docker.com/products/docker-d
 | Start again with fresh demo data | `docker compose exec app php artisan migrate:fresh --seed` |
 | Delete everything, including the data | `docker compose down -v` |
 
-Starting again with fresh demo data deletes every change made in the app, such as new students and grades. Running `composer setup` again does the same.
+Starting again with fresh demo data deletes every change made in the system, such as new students and grades. Running `composer setup` again does the same.
 
 ### If port 8088 is taken
 
@@ -195,7 +195,7 @@ Type in **Search students** to show only the students whose name or student ID m
 1. Click a student's grade. The field opens with its value selected, so typing replaces it.
 2. Type a grade from 1.00 to 5.00, with up to two decimal places, such as `1.75` or `2`.
 3. Move to the next student with the keys below. Changed grades are marked as changed.
-4. When you're done, press **Save grades** at the top. It stays greyed out until you change something.
+4. When you're done, press **Save grades** at the top. It stays grayed out until you change something.
 
 | Key | Does |
 |---|---|
@@ -290,7 +290,7 @@ The form messages for each page are in sections 3 to 6.
    - A private window signed in as teacher `T-1001`, on **Subjects**.
    - Another browser or profile signed in as the administrator, on **Students**. Sign-ins are per browser, so one window can hold only one person at a time.
 4. Keep a terminal open in the project folder for stopping MySQL.
-5. Have the demo script ready: `docs/answers.md`, Part C.
+5. Have the demo script ready: `docs/answers.md`, "Notes for the presenter", Demo script.
 6. Check that the student ID you'll register, such as `2026-01520`, isn't already in **Students**.
 
 ### The database-down moment
