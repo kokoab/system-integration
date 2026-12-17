@@ -6,7 +6,7 @@ On-screen words are in **bold**. Commands go in a terminal opened in the project
 
 ## 1. What the system is
 
-Talaan is a small Student Information System for one school semester. Students register and join their subjects with a join code, teachers enter grades, and administrators look after the student and teacher records. It runs as a website on one laptop, in three Docker containers: nginx (the web server), Laravel (the application) and MySQL (the database). It isn't online, and it sends no email.
+Talaan is a small Student Information System for one school semester. Students register and join their subjects with a join code, teachers enter grades, and administrators look after the student and teacher records. It runs on one laptop, in three Docker containers: nginx (the web server), Laravel (the application) and MySQL (the database). Everyone uses the website. Students can also use the student app, an Android app that runs in the Android emulator on the same laptop and uses the same server and data (section 7). The system isn't online, and it sends no email.
 
 | Role | What they do | Main page after signing in |
 |---|---|---|
@@ -279,7 +279,58 @@ The name and password follow the same rules as on registration (section 4): a na
 
 ---
 
-## 7. When something goes wrong
+## 7. Student app
+
+The student app is for students only. It does four things: sign in, show **My subjects** with grades, join a subject, and change your name. To create an account, use the website (section 4). Teachers and administrators use the website.
+
+### Setting it up
+
+The app runs in the Android emulator on the same laptop as the server. Start the server first (section 2), then start the emulator and the app. See the README for the exact commands. The app reaches the server at `10.0.2.2:8088`, which is how the emulator reaches the laptop's port 8088. If you changed `APP_PORT`, see the README for pointing the app at the new port.
+
+### Sign in
+
+1. Type your **ID number** and **Password**. Tap the eye to show or hide the password.
+2. Tap **Sign in**.
+
+New students tap **New student? Create an account on the website**.
+
+| Message | What to do |
+|---|---|
+| **Wrong ID number or password.** | Check both and try again. |
+| **Too many attempts. Wait a minute, then try again.** | Wait one minute. The limit is five sign-in attempts a minute, as on the website. |
+| **Can't connect. Check your connection.** | The app can't reach the server. Check that the containers are running, then tap **Try again**. |
+| **Teachers and administrators sign in on the website.** | A teacher or administrator ID was used. Sign in on the website instead. |
+
+### My subjects
+
+Your name is at the top, then each subject with its code, teacher and grade. **Not yet** means no grade has been entered. Pull the list down to refresh it. A new student sees **No subjects yet**.
+
+If the server can't be reached, the list shows **Can't connect. Check your connection.** Tap **Try again**.
+
+### Join a subject
+
+1. Tap **Join a subject**.
+2. Type the **Join code** from your teacher, such as `N3TW4K`.
+3. Tap **Join**. The subject appears in the list, and **Joined** with the subject's name shows at the bottom, such as **Joined IT 221 Networking 1**.
+
+The messages are the same as on the website: **No subject has this join code.**, **You already joined this subject.**, **A join code has 6 characters.** and **Enter the join code.**
+
+### Profile
+
+Tap **Profile** at the bottom. It shows your student ID and course, which only the administrator can change.
+
+1. Change **Full name**.
+2. Tap **Save changes**. **Profile saved.** appears.
+
+The name rules and messages are the same as on the website, such as **Use letters, spaces, hyphens, apostrophes and periods only.** and **Use 100 characters or fewer.**
+
+To sign out, tap **Sign out** on the Profile screen. This signs out only this app; the website stays as it was.
+
+The app and the website show the same data. A subject joined in the app appears on the website, and a grade a teacher saves appears in the app after you refresh.
+
+---
+
+## 8. When something goes wrong
 
 Full-page messages always have a button with the next step.
 
@@ -294,6 +345,7 @@ Full-page messages always have a button with the next step.
 | **Something went wrong. Try again.** | An unexpected error in the application. | Press **Try again**. If it happens again, check `storage/logs/laravel.log`. |
 | **Reload the page and try again.** | The grades sent didn't match the class list on the page. | Reload the class list and enter the grades again. |
 | **Some of these students are not in this subject. Reload the page and try again.** | The saved grades didn't match this subject's class list. | Reload the class list and enter the grades again. |
+| The student app shows **Can't connect. Check your connection.** | The app can't reach the server, or MySQL is stopped. | Check that the containers are running, then tap **Try again**. |
 | The browser can't open `localhost:8088` at all | The containers aren't running, or Docker Desktop is closed. | Open Docker Desktop and run `docker compose up -d`. |
 
 ### Form messages
@@ -318,7 +370,7 @@ Each role's section (3 to 6) explains these messages in context.
 
 ---
 
-## 8. Presentation checklist
+## 9. Presentation checklist
 
 ### Before the demo
 
@@ -328,9 +380,10 @@ Each role's section (3 to 6) explains these messages in context.
    - [http://localhost:8088/register](http://localhost:8088/register), signed out, for the registration demo.
    - A private window signed in as teacher `T-1001`, on **Subjects**.
    - Another browser or profile signed in as the administrator, on **Students**. Sign-ins are per browser, so one window can hold only one person at a time.
-4. Keep a terminal open in the project folder for stopping MySQL.
-5. Have the demo script ready: `docs/answers.md`, "Notes for the presenter", Demo script.
-6. Check that the student ID you'll register, such as `2026-01520`, isn't already in **Students**.
+4. Start the Android emulator and open the student app, signed in as `2026-01458` (see the README for the commands).
+5. Keep a terminal open in the project folder for stopping MySQL.
+6. Have the demo script ready: `docs/answers.md`, "Notes for the presenter", Demo script.
+7. Check that the student ID you'll register, such as `2026-01520`, isn't already in **Students**.
 
 ### The database-down moment
 

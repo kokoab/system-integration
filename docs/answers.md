@@ -1,6 +1,6 @@
 # Answers to the handout
 
-Student Information System (Talaan) for the System Integration laboratory activity, "Designing a Simple Integrated Information System". The answers follow the handout's order. They describe the system as built in Laravel with Blade, Bootstrap and MySQL, running in Docker on the presenter's laptop.
+Student Information System (Talaan) for the System Integration laboratory activity, "Designing a Simple Integrated Information System". The answers follow the handout's order. They describe the system as built: a website in Laravel with Blade, Bootstrap and MySQL, running in Docker on the presenter's laptop, and a Flutter Android app for students that uses the same server through an API.
 
 ---
 
@@ -8,12 +8,12 @@ Student Information System (Talaan) for the System Integration laboratory activi
 
 | Component | Description | Example in our system |
 |---|---|---|
-| User Interface | Allows students, teachers and administrators to interact with the system. It shows data and collects input, but makes no decisions. | A web browser showing Blade pages styled with Bootstrap: the registration form, the sign-in page, My subjects, the teacher's class list and the administrator's students list. |
-| Application Layer | Processes every user request and applies the rules of the system. | Laravel (PHP 8.4) in the `app` container, behind the nginx web server in the `web` container. Routes receive requests, Form Requests validate input, services apply the rules and Eloquent models read and write the data. |
+| User Interface | Allows students, teachers and administrators to interact with the system. It shows data and collects input, but makes no decisions. | Two clients. The website: a web browser showing Blade pages styled with Bootstrap, used by all three roles (registration, sign-in, My subjects, the teacher's class list, the administrator's students list). The student app: a Flutter Android app with Sign in, My subjects, Join a subject and Profile. |
+| Application Layer | Processes every user request and applies the rules of the system. | Laravel (PHP 8.4) in the `app` container, behind the nginx web server in the `web` container. Routes receive requests, Form Requests validate input, services apply the rules and Eloquent models read and write the data. The same Laravel application answers the website with HTML pages and the student app with JSON through an API under `/api`, using the same Form Requests and services. |
 | Database Layer | Stores student records and everything linked to them. | MySQL 8.4 in the `mysql` container. Tables: `users`, `students`, `courses`, `subjects`, `enrollments`, plus the role and permission tables. The data is kept in a Docker volume, so it survives a restart. |
-| Network Layer | Connects the system components so requests and responses can travel between them. | HTTP from the browser to nginx on port 8088 of the laptop. Inside Docker, nginx passes PHP requests to the `app` container, and Laravel connects to MySQL on port 3306, over Docker's internal network. In the demo everything is on one laptop, so no LAN or Internet is needed. |
-| Hardware Layer | Provides the computing resources that run the system. | The presenter's laptop, which runs Docker with all three containers and the browser used in the demo. |
-| Security Layer | Protects system information by checking who the user is and what their role allows. | Sign-in with an ID number and a hashed password, roles and named permissions from spatie/laravel-permission checked on every signed-in page that shows or changes records, ownership checks (a teacher works only in their own subjects), and a limit of five sign-in attempts a minute. |
+| Network Layer | Connects the system components so requests and responses can travel between them. | HTTP from the browser to nginx on port 8088 of the laptop. The student app runs in the Android emulator and reaches the same server at `10.0.2.2:8088`, the emulator's address for the laptop. Inside Docker, nginx passes PHP requests to the `app` container, and Laravel connects to MySQL on port 3306, over Docker's internal network. In the demo everything is on one laptop, so no LAN or Internet is needed. |
+| Hardware Layer | Provides the computing resources that run the system. | The presenter's laptop, which runs Docker with all three containers, the browser and the Android emulator used in the demo. |
+| Security Layer | Protects system information by checking who the user is and what their role allows. | Sign-in with an ID number and a hashed password, roles and named permissions from spatie/laravel-permission checked on every signed-in page that shows or changes records, ownership checks (a teacher works only in their own subjects), and a limit of five sign-in attempts a minute. The website remembers a signed-in user with a session cookie; the student app gets a Laravel Sanctum token at sign-in and sends it with every request. |
 
 ### Guide question 1. Why is each component important in the development of an integrated information system?
 
@@ -23,28 +23,28 @@ Each component does one job, and the system works only when all six do theirs. T
 
 ## Part B. System Architecture Diagram
 
-Our diagram, `Student_System_Architecture`, shows the Student Information System as three tiers read from left to right, like the handout's sample. The users are on the left, the browser in the middle, and the application server and database server on the right, inside one laptop running Docker.
+Our diagram, `Student_System_Architecture`, shows the Student Information System as three tiers read from left to right, like the handout's sample. The users are on the left. In the middle are two clients: the web browser, used by all three roles, and the student app, used by students. On the right, inside one laptop running Docker, are the application server and the database server. Both clients talk to the same application server, which is the only part that talks to the database.
 
 | Element | Function in our system |
 |---|---|
-| Student, Teacher and Administrator | The three users. Students register, join subjects and view their own grades. Teachers create subjects and enter grades. Administrators manage students and teachers and view all grades. |
-| User Interface | The web browser, showing Blade pages styled with Bootstrap. It shows data and collects input. |
-| Network Connection | HTTP between the browser and nginx, and Docker's internal network between the containers. |
-| Application Server | nginx and Laravel (PHP 8.4). Receives requests, validates input, applies the rules and builds the response page. |
-| Authentication Module | Part of the application server. Signs users in with an ID number and password, then checks the role's permission on every signed-in page, and ownership on a teacher's subject pages. |
+| Student, Teacher and Administrator | The three users. Students register on the website, and join subjects, view their own grades and edit their name on the website or in the app. Teachers create subjects and enter grades. Administrators manage students and teachers and view all grades. |
+| User Interface | Two clients. The web browser shows Blade pages styled with Bootstrap. The student app (Flutter, Android) shows the same student data in its own screens. Both show data and collect input, and neither holds rules. |
+| Network Connection | HTTP from the browser and from the app to nginx, and Docker's internal network between the containers. |
+| Application Server | nginx and Laravel (PHP 8.4). Receives requests, validates input and applies the rules. It answers the browser with HTML pages and the app with JSON through its API. |
+| Authentication Module | Part of the application server. Signs users in with an ID number and password: the browser keeps a session cookie, the app keeps a token. Then it checks the role's permission on every signed-in request, and ownership on a teacher's subject pages. |
 | Database Server | MySQL 8.4. Stores users, students, courses, subjects, enrollments and grades. |
 
 ### How information travels
 
 The numbered arrows show the path of one request:
 
-1. **HTTP request.** A user fills in a form in the browser and presses the button. The browser sends an HTTP request to the application server.
-2. **Authentication and permission check.** The request passes through the Authentication Module. A signed-in page needs a signed-in user whose role holds the right permission; if the check fails, the request stops here and the user sees a "not allowed" page. Sign-in and registration are open pages, so they skip this check and are validated instead.
+1. **HTTP request.** A user fills in a form in the browser, or taps a button in the student app. The client sends an HTTP request to the application server. The app adds its token to every request.
+2. **Authentication and permission check.** The request passes through the Authentication Module. A signed-in request needs a signed-in user whose role holds the right permission; if the check fails, the request stops here and the user is refused. Sign-in and registration are open pages, so they skip this check and are validated instead.
 3. **Data query.** Laravel validates the input and applies the rules, then sends a query to the database server.
 4. **Data response.** MySQL returns the rows asked for, or confirms that the new record was saved.
-5. **HTTP response.** Laravel builds a page from the result and sends it back to the browser, which shows it to the user.
+5. **HTTP response.** Laravel sends the result back: an HTML page to the browser, or JSON to the app, which draws its own screen from it.
 
-The User Interface never connects to the Database Server directly. Every request goes through the Application Server.
+Neither client connects to the Database Server directly. Every request goes through the Application Server.
 
 ---
 
@@ -68,7 +68,7 @@ Unlike the handout's optional HTML and JavaScript form, which only displays the 
 
 ### 1. How does the user interface communicate with the application server?
 
-The browser communicates with the application server through HTTP requests and responses. When a user opens a page, the browser sends a GET request; when they submit a form, it sends a POST request with the form data, and Laravel treats some of these as PUT for updates. nginx receives the request and passes it to Laravel, which checks it and returns a new HTML page built with Blade. In our demo, the browser and the server run on the same laptop, and the browser reaches the server at `localhost` on port 8088.
+The browser communicates with the application server through HTTP requests and responses. When a user opens a page, the browser sends a GET request; when they submit a form, it sends a POST request with the form data, and Laravel treats some of these as PUT for updates. nginx receives the request and passes it to Laravel, which checks it and returns a new HTML page built with Blade. The student app uses HTTP too, but through the API: it sends its token with each request and gets JSON back instead of a page. In our demo, everything runs on one laptop: the browser reaches the server at `localhost:8088`, and the app in the Android emulator reaches it at `10.0.2.2:8088`.
 
 ### 2. What is the role of the database server in the system?
 
@@ -76,15 +76,15 @@ The MySQL database server stores every record permanently: the user accounts, st
 
 ### 3. What might happen if the database server becomes unavailable?
 
-Nothing can be read or saved, so users can't register, join subjects or see grades. In our system, Laravel detects that MySQL can't be reached and shows "Can't connect. Check your connection." with a Try again button, instead of a technical error. Records saved before the failure are kept in a Docker volume, so nothing already stored is lost, and the system works again as soon as MySQL is back. We show this live by stopping the MySQL container during the demo.
+Nothing can be read or saved, so users can't register, join subjects or see grades, on the website or in the app. In our system, Laravel detects that MySQL can't be reached, and the user sees "Can't connect. Check your connection." with a Try again button instead of a technical error. Records saved before the failure are kept in a Docker volume, so nothing already stored is lost, and the system works again as soon as MySQL is back. We show this live by stopping the MySQL container during the demo.
 
 ### 4. Why is authentication important in an integrated information system?
 
-Authentication confirms who the user is before the system shows or changes any data. Our users sign in with their student or employee ID number and a password that is stored only as a hash. Once the system knows who the user is, it can decide what that person may do (authorization), so a student sees only their own grades and a teacher can change grades only in their own subjects. Without authentication, anyone could read or change academic records.
+Authentication confirms who the user is before the system shows or changes any data. Our users sign in with their student or employee ID number and a password that is stored only as a hash; the student app then gets a token, so the server knows who sends each request. Once the system knows who the user is, it can decide what that person may do (authorization), so a student sees only their own grades and a teacher can change grades only in their own subjects. Without authentication, anyone could read or change academic records.
 
 ### 5. How does system integration improve the overall performance of an organization?
 
-Integration lets everyone work from the same data instead of separate copies. In our system, a student joins a subject with a code, the teacher sees them on the class list at once, and the grade the teacher enters is what the student and the administrator see; nobody has to retype or pass on lists. This saves time, reduces errors from copying records by hand, and gives the school one accurate record of each student.
+Integration lets everyone work from the same data instead of separate copies. In our system, a student joins a subject with a code on the website or in the app, the teacher sees them on the class list at once, and the grade the teacher enters is what the student sees in either place and what the administrator sees; nobody has to retype or pass on lists. This saves time, reduces errors from copying records by hand, and gives the school one accurate record of each student.
 
 ---
 
@@ -92,7 +92,7 @@ Integration lets everyone work from the same data instead of separate copies. In
 
 ### 1. What is the difference between system integration and system architecture?
 
-System architecture is the plan: it defines the components of a system, what each one does and how they are arranged. System integration is the work of making those components communicate and exchange information so they function as one system. In our project, the architecture is the three tiers of browser, Laravel and MySQL; the integration is the HTTP requests, the database connection and the checks that make them work together.
+System architecture is the plan: it defines the components of a system, what each one does and how they are arranged. System integration is the work of making those components communicate and exchange information so they function as one system. In our project, the architecture is three tiers: the website and the student app, the Laravel server, and MySQL. The integration is the HTTP requests, the API, the database connection and the checks that make them work together.
 
 ### 2. Why should system architects consider scalability when designing an information system?
 
@@ -100,33 +100,33 @@ A system that works for ten users may fail with thousands if growth wasn't plann
 
 ### 3. What are the possible challenges encountered when integrating different software applications?
 
-Each application may store data in a different format or use different names for the same thing, so data must be converted correctly between them. The connections between applications can fail, and each one must handle the others being unavailable. Versions also change over time, so an update to one part can break another. Security is harder too, because every connection is another place where data must be protected.
+Each application may store data differently, so they must agree on one format; our website and student app are two separate applications that share one server and one database, and the app reads JSON from an API. Each application also needs its own way to prove who the user is, which is why the app uses a token instead of the website's cookie. The connection between them can fail, so both must handle the server being unavailable. The rules must not split either: our API reuses the website's own validation and services, so a join code or a name is checked the same way in both.
 
 ### 4. How can proper system architecture improve system security and reliability?
 
-Separating the system into tiers puts the rules and checks on the server, where users can't change them, and keeps the database away from the browser. In our system, every signed-in request passes a permission check before it reaches MySQL, and passwords are stored only as hashes. For reliability, each part has one job, so a failure is easy to find and to handle; when MySQL stops, the application shows a clear message instead of crashing, and the data in MySQL stays safe.
+Separating the system into tiers puts the rules and checks on the server, where users can't change them, and keeps the database away from the clients. In our system, the student app holds no rules of its own, every signed-in request from the website or the app passes a permission check before it reaches MySQL, and passwords are stored only as hashes. For reliability, each part has one job, so a failure is easy to find and to handle; when MySQL stops, the application shows a clear message instead of crashing, and the data in MySQL stays safe.
 
 ### 5. What did you learn from designing and demonstrating an integrated information system?
 
-To be written by Francis from his own notes.
+We learned that a system is easier to build when we plan the whole thing first. We split it into three tiers, and we learned that the server has to check every rule, because anything on the screen can be changed. We saw integration for real when our website and our student app used the same server and the same database. When we stopped MySQL during the demo, the system showed a clear message instead of crashing, which showed us that the parts are separate. We also learned to test every rule and to keep every part simple enough to explain.
 
 ---
 
 ## IX. Conclusion
 
-To be written by Francis from his own notes.
+Designing Talaan showed us how the parts of an information system fit together. We made one plan first and split the system into three tiers: the user interface, the application server and the database. The website and our student app both send requests to the same Laravel server, which checks who the user is and every rule before it reads or saves anything in MySQL. The app reaches the server through an API, so two separate applications share one server and one database. When we stopped MySQL, users saw a clear message instead of a crash, which showed us that the parts are separate. We tested every rule and kept every part simple enough to explain. This is why architecture and integration matter: a clear plan keeps each part simple, and good integration lets separate parts work as one reliable system.
 
 ---
 
 ## Expected output 5. How the components are integrated
 
-Talaan is a three-tier system. Every part runs in Docker on the presenter's laptop, in three containers: `web` (nginx), `app` (Laravel on PHP) and `mysql`.
+Talaan is a three-tier system. The server runs in Docker on the presenter's laptop, in three containers: `web` (nginx), `app` (Laravel on PHP) and `mysql`.
 
-The **user interface** is a web browser showing Blade pages styled with Bootstrap. The pages show data and collect input, but hold no rules. When a user submits a form, the browser sends an HTTP request over the **network** to nginx, which passes it to the **application server**, Laravel.
+The **user interface** has two clients. All three roles use the website in a browser, and students can also use a Flutter Android app. Neither holds rules. Both send HTTP requests over the **network** to nginx, which passes them to the **application server**, Laravel. The browser gets HTML pages back; the app gets JSON through an API.
 
-Laravel handles each signed-in request in the same order. First the **security layer** checks that the user is signed in and that their role holds the permission the route needs; a teacher's subject pages also check that the subject is the teacher's own. Next, a Form Request validates the input. A service then applies the rules, such as "a student can join a subject only once" or "grades run from 1.00 to 5.00". Eloquent models read from and write to the **database server**, MySQL, over Docker's internal network. Finally, Laravel builds a page from the result and sends it back to the browser as the HTTP response. Sign-in and registration are open pages, so they skip the permission check and are validated instead.
+Laravel handles each signed-in request in the same order. First the **security layer** checks who the user is, by session cookie or app token, and that their role holds the permission the route needs; a teacher's subject pages also check ownership. Next, a Form Request validates the input, and a service applies the rules. The website and the API use the same Form Requests and services, so both follow the same rules. Eloquent models then read from and write to the **database server**, MySQL. Sign-in and registration are open pages, so they are validated without a permission check.
 
-The browser never connects to MySQL directly, so every change goes through the same checks. Each component has one job, which makes the system easy to explain and test, and it fails safely: if MySQL stops, Laravel tells the user "Can't connect. Check your connection." instead of crashing.
+Neither client connects to MySQL directly. If MySQL stops, users see "Can't connect. Check your connection." instead of a crash.
 
 ---
 
@@ -143,20 +143,20 @@ A three-tier layout read from left to right, like the handout's sample, with the
 | Element | What to draw | Label (component and function) |
 |---|---|---|
 | Student, Teacher and Administrator | Three user figures, stacked | **Users.** Student: registers, joins subjects, views own grades. Teacher: creates subjects, enters grades. Administrator: manages students and teachers, views all grades. |
-| User Interface | A browser window | **User Interface (web browser).** Blade pages styled with Bootstrap. Shows data and collects input. |
-| Network Connection | The arrows between the tiers, labeled | **Network Connection.** HTTP between the browser and the server; Docker's internal network between the containers. |
-| Application Server | A box containing nginx and Laravel | **Application Server (nginx + Laravel).** Receives requests, validates input, applies the rules and builds the response page. |
-| Authentication Module | A box inside the application server, on the request path | **Authentication Module.** Signs users in with an ID number and password, then checks the role's permission on signed-in pages, and ownership on a teacher's subject pages. |
+| User Interface | A browser window and a phone, side by side | **User Interface.** Web browser: Blade pages with Bootstrap, all three roles. Student app: Flutter on Android, students only. Both show data and collect input. |
+| Network Connection | The arrows between the tiers, labeled | **Network Connection.** HTTP from the browser (`localhost:8088`) and from the app (`10.0.2.2:8088`) to the server; Docker's internal network between the containers. |
+| Application Server | A box containing nginx and Laravel | **Application Server (nginx + Laravel).** Receives requests, validates input, applies the rules. HTML pages to the browser, JSON through the API to the app. |
+| Authentication Module | A box inside the application server, on the request path | **Authentication Module.** Signs users in with an ID number and password (session cookie for the browser, token for the app), then checks the role's permission, and ownership on a teacher's subject pages. |
 | Database Server | A database cylinder | **Database Server (MySQL).** Stores users, students, courses, subjects, enrollments and grades. |
 
-Draw a dashed border around the application server and the database server, labeled **"Docker on the presenter's laptop"**, to show where they run.
+Draw a dashed border around the application server and the database server, labeled **"Docker on the presenter's laptop"**, to show where they run. Draw the two clients' arrows meeting at the same application server; on the way back, label the browser's arrow "HTML page" and the app's arrow "JSON".
 
 Wording rules for the diagram:
 
 - Label the arrows with the handout's names: **HTTP request**, **Data query**, **Data response**, **HTTP response**. Not "Request", "Query", "Result" or "Reply".
-- Describe the user's steps in browser terms, such as "enters their details in the form" and "the browser sends the form to the application server". Never "in the app", which reads as a mobile app.
+- Say "website" or "browser" and "student app" exactly, so it's always clear which client is meant.
 - Don't say "securely" or "HTTPS" on the Network Connection. The demo uses plain HTTP on one laptop.
-- Nothing from the old design: no Flutter, mobile app, Cloudflare or Internet.
+- Nothing from the old design: no Cloudflare, no Internet, and no app for teachers or administrators.
 
 ### Demo script
 
