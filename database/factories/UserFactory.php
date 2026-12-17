@@ -16,7 +16,9 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
-            'id_number' => fake()->unique()->numerify('T-####'),
+            // Random IDs stay out of the ranges that tests and demo data use on purpose
+            // (T-1xxx, 2026-xxxxx), so they never collide with a fixed ID.
+            'id_number' => fake()->unique()->numerify('T-9###'),
             'name' => fake()->name(),
             'password' => static::$password ??= Hash::make('password'),
         ];
@@ -24,7 +26,7 @@ class UserFactory extends Factory
 
     public function student(): static
     {
-        return $this->state(fn () => ['id_number' => fake()->unique()->numerify('2026-#####')])
+        return $this->state(fn () => ['id_number' => fake()->unique()->numerify('2099-#####')])
             ->afterCreating(function (User $user) {
                 $user->assignRole(Role::Student->value);
                 Student::factory()->for($user)->create();
