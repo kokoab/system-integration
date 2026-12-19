@@ -12,15 +12,17 @@ Everything runs in Docker: `web` (nginx), `app` (PHP and Laravel) and `mysql`.
 
 ## Run it
 
-You need [Docker Desktop](https://www.docker.com/products/docker-desktop/). Nothing else needs installing.
+You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) on macOS or Windows. Nothing else needs installing. On Windows, Docker Desktop uses WSL 2 (its installer sets it up); keep the project in a normal Windows folder such as `C:\Users\<you>\talaan`.
 
-1. Copy the settings file and choose two passwords in it, `DB_PASSWORD` and `ADMIN_PASSWORD`:
+1. Copy the settings file:
 
-   ```sh
-   cp .env.example .env
-   ```
+   | macOS (Terminal) | Windows (PowerShell) |
+   |---|---|
+   | `cp .env.example .env` | `Copy-Item .env.example .env` |
 
-2. Start the containers:
+   Open `.env` in any text editor and choose two passwords, `DB_PASSWORD` and `ADMIN_PASSWORD`.
+
+2. Start the containers (the same command on both):
 
    ```sh
    docker compose up -d --build
@@ -40,11 +42,15 @@ MySQL reads `DB_PASSWORD` only on its first start. To change it later, run `dock
 
 If port 8088 is taken, set `APP_PORT` and `APP_URL` in `.env` and start again.
 
+If a page shows "Permission denied" for `storage` (this happens when the project sits inside a Linux or WSL folder instead of a Windows or macOS one), run `docker compose exec app chmod -R a+rwX storage bootstrap/cache`.
+
+On Windows the first `composer setup` takes a few minutes, because Docker reads the project folder through WSL.
+
 ## Student app (Android)
 
 Students can also use a phone app: sign in, see their subjects and grades, join a subject with a code and edit their name. It talks to the same Laravel server through a small JSON API (`/api`, signed in with a Laravel Sanctum token). Teachers, administrators and registration stay on the website.
 
-Docker runs the server only. The app is built with Flutter and runs in the Android emulator on the same laptop, outside Docker. The emulator reaches the laptop at `10.0.2.2`, so the server stays on `127.0.0.1` and nothing is opened to the network.
+Docker runs the server only. The app is built with Flutter and runs in the Android emulator on the same computer, outside Docker. The emulator reaches the computer at `10.0.2.2`, so the server stays on `127.0.0.1` and nothing is opened to the network.
 
 ### One-time setup on macOS
 
@@ -73,16 +79,29 @@ Docker runs the server only. The app is built with Flutter and runs in the Andro
 
    On an Intel Mac, use `x86_64` instead of `arm64-v8a`.
 
+### One-time setup on Windows
+
+1. Install [Flutter](https://docs.flutter.dev/get-started/install/windows) and [Android Studio](https://developer.android.com/studio). Android Studio brings Java and the Android SDK (in `%LOCALAPPDATA%\Android\Sdk`).
+2. In Android Studio, open **More Actions → SDK Manager** and install Android 15 (API 35) and, under **SDK Tools**, the Android SDK Command-line Tools.
+3. Open **More Actions → Virtual Device Manager**, create a **Pixel 8** with the **API 35 x86_64** image and name it `Talaan_Pixel`. Turn on Windows Hypervisor Platform if Android Studio asks.
+4. In PowerShell, accept the licences:
+
+   ```powershell
+   flutter doctor --android-licenses
+   ```
+
 ### Run it
 
 1. Start the server as above (`docker compose up -d`).
 2. Start the emulator and wait for the home screen:
 
-   ```sh
-   "$HOME/Library/Android/sdk/emulator/emulator" -avd Talaan_Pixel &
-   ```
+   | macOS (Terminal) | Windows (PowerShell) |
+   |---|---|
+   | `"$HOME/Library/Android/sdk/emulator/emulator" -avd Talaan_Pixel &` | `& "$env:LOCALAPPDATA\Android\Sdk\emulator\emulator.exe" -avd Talaan_Pixel` |
 
-3. Run the app:
+   On Windows you can also press the play button next to `Talaan_Pixel` in Android Studio's Virtual Device Manager.
+
+3. Run the app (the same commands on both):
 
    ```sh
    cd mobile

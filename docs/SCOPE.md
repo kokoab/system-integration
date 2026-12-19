@@ -105,7 +105,6 @@ Mobile app for teachers and administrators, registering from the app, iPad layou
 
 ## Order of work
 
-The plan and checklist are in [tasks/build-plan.md](tasks/build-plan.md).
 
 ## Submission
 

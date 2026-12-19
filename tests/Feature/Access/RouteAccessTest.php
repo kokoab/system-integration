@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\Group;
 use Tests\TestCase;
 
 /**
- * The route table from docs/tasks/build-plan.md: who may open each page.
+ * The route table: who may open each page.
  * Written before the features exist, so it fails until each feature is built.
  */
 #[Group('access')]
