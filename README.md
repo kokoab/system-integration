@@ -2,13 +2,16 @@
 
 A small three-tier system for students, teachers and administrators, built for the System Integration final requirement. Students register and join subjects with a join code, teachers enter grades, and administrators manage students and teachers.
 
-| Tier | What runs it |
-|---|---|
-| User interface | Web browser, pages from Laravel Blade styled with Bootstrap; a Flutter app for students on Android |
-| Application server | Laravel (PHP 8.4) behind nginx |
-| Database server | MySQL 8.4 |
+| Tier | What runs it | Who uses it |
+|---|---|---|
+| User interface: website | Web browser showing Laravel Blade pages styled with Bootstrap | Students, teachers and administrators |
+| User interface: student app | Flutter app on Android | Students |
+| Application server | Laravel (PHP 8.4) behind nginx. It answers the website with HTML pages and the student app with JSON from `/api`, using the same rules for both. | Both clients |
+| Database server | MySQL 8.4 | The application server only |
 
-Everything runs in Docker: `web` (nginx), `app` (PHP and Laravel) and `mysql`.
+The server side runs in Docker: `web` (nginx), `app` (PHP and Laravel) and `mysql`. The student app runs in the Android emulator and talks to the same server.
+
+![System architecture: students, teachers and administrators use the website, students also use the Android app; both send HTTP requests to nginx, which passes them to Laravel, which checks the request and reads and writes MySQL.](docs/images/architecture.png)
 
 ## Run it
 
