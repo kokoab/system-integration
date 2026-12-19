@@ -103,9 +103,6 @@ Mobile app for teachers and administrators, registering from the app, iPad layou
 - **No agent runs above high effort (17 Dec 2026).**
 - Earlier decisions on Cloudflare, Flutter and the mobile app are superseded.
 
-## Order of work
-
-
 ## Submission
 
 | Output | File |
@@ -113,5 +110,7 @@ Mobile app for teachers and administrators, registering from the app, iPad layou
 | Diagram | `Student_System_Architecture` (PNG or PDF) |
 | Components table, answers, conclusion, documentation | `Batiancela_SystemIntegration_LabActivity.pdf`, exported from Figma |
 | Demonstration | Live on the presenter's laptop, plus the source code |
+| Source code | [GitHub](https://github.com/kokoab/system-integration) |
+| Designs and diagrams | [Figma](https://www.figma.com/design/w12KakUxxfp1HjL4D7NrIL/Untitled) |
 
 "What did you learn" and the conclusion are written from the owner's own notes.

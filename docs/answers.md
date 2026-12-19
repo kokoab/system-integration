@@ -2,6 +2,9 @@
 
 Student Information System (Talaan) for the System Integration laboratory activity, "Designing a Simple Integrated Information System". The answers follow the handout's order. They describe the system as built: a website in Laravel with Blade, Bootstrap and MySQL, running in Docker on the presenter's laptop, and a Flutter Android app for students that uses the same server through an API.
 
+- Source code: [https://github.com/kokoab/system-integration](https://github.com/kokoab/system-integration)
+- Designs and diagrams: [Figma file](https://www.figma.com/design/w12KakUxxfp1HjL4D7NrIL/Untitled)
+
 ---
 
 ## Part A. Identify the System Components

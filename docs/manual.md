@@ -2,6 +2,8 @@
 
 On-screen words are in **bold**. Commands go in a terminal opened in the project folder.
 
+The source code is on [GitHub](https://github.com/kokoab/system-integration). The screens and diagrams are in the [Figma file](https://www.figma.com/design/w12KakUxxfp1HjL4D7NrIL/Untitled).
+
 ---
 
 ## 1. What the system is
