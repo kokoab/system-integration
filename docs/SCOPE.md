@@ -108,7 +108,7 @@ Mobile app for teachers and administrators, registering from the app, iPad layou
 | Output | File |
 |---|---|
 | Diagram | `Student_System_Architecture` (PNG or PDF) |
-| Components table, answers, conclusion, documentation | `Batiancela_SystemIntegration_LabActivity.pdf`, exported from Figma |
+| Components table, answers, conclusion, documentation | `BSIT_SystemIntegration.pdf`, exported from Figma |
 | Demonstration | Live on the presenter's laptop, plus the source code |
 | Source code | [GitHub](https://github.com/kokoab/system-integration) |
 | Designs and diagrams | [Figma](https://www.figma.com/design/w12KakUxxfp1HjL4D7NrIL/Untitled) |

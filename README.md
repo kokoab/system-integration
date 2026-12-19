@@ -4,7 +4,7 @@ A small three-tier system for students, teachers and administrators, built for t
 
 | Find | Where |
 |---|---|
-| Submission (components table, answers, diagrams, manual) | [`deliverables/Batiancela_SystemIntegration_LabActivity.pdf`](deliverables/Batiancela_SystemIntegration_LabActivity.pdf) |
+| Submission (components table, answers, diagrams, manual) | [`deliverables/BSIT_SystemIntegration.pdf`](deliverables/BSIT_SystemIntegration.pdf) |
 | Architecture diagram on its own | [`Student_System_Architecture.png`](deliverables/Student_System_Architecture.png), [`.pdf`](deliverables/Student_System_Architecture.pdf) |
 | Designs, diagrams and the submission pages | [Figma file](https://www.figma.com/design/w12KakUxxfp1HjL4D7NrIL/Untitled) |
 | Answers and manual as text | [`docs/answers.md`](docs/answers.md), [`docs/manual.md`](docs/manual.md) |
